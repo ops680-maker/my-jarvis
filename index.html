@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Antigravity JARVIS — 3D Holographic Command Center</title>
+  <title>Antigravity JARVIS — 3D Gemini × Claude Command Center</title>
   <style>
     :root {
       --bg: #03060d;
-      --panel: rgba(10, 16, 32, 0.8);
+      --panel: rgba(10, 16, 32, 0.82);
       --panel-solid: #0a1020;
       --border: rgba(148, 163, 184, 0.18);
       --text: #e2e8f0;
@@ -18,42 +18,28 @@
       --danger: #f43f5e;
       --success: #10b981;
       --warning: #facc15;
+      --gemini: #38bdf8;
+      --claude: #f59e0b;
     }
 
-    body[data-state="idle"] {
-      --core-c1: #0ea5e9;
-      --core-c2: #38bdf8;
-      --core-glow: rgba(14, 165, 233, 0.45);
-    }
-    body[data-state="thinking"] {
-      --core-c1: #8b5cf6;
-      --core-c2: #c084fc;
-      --core-glow: rgba(139, 92, 246, 0.55);
-    }
-    body[data-state="working"] {
-      --core-c1: #10b981;
-      --core-c2: #34d399;
-      --core-glow: rgba(16, 185, 129, 0.55);
-    }
-    body[data-state="speaking"] {
-      --core-c1: #f59e0b;
-      --core-c2: #fde047;
-      --core-glow: rgba(245, 158, 11, 0.62);
-    }
+    body[data-state="idle"] { --core-c1: #0ea5e9; --core-c2: #38bdf8; --core-glow: rgba(14, 165, 233, 0.45); }
+    body[data-state="thinking"] { --core-c1: #8b5cf6; --core-c2: #c084fc; --core-glow: rgba(139, 92, 246, 0.55); }
+    body[data-state="working"] { --core-c1: #10b981; --core-c2: #34d399; --core-glow: rgba(16, 185, 129, 0.55); }
+    body[data-state="speaking"] { --core-c1: #f59e0b; --core-c2: #fde047; --core-glow: rgba(245, 158, 11, 0.62); }
+    body[data-state="gemini"] { --core-c1: #2563eb; --core-c2: #38bdf8; --core-glow: rgba(56, 189, 248, 0.62); }
+    body[data-state="claude"] { --core-c1: #d97706; --core-c2: #fbbf24; --core-glow: rgba(251, 191, 36, 0.62); }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
-      background:
-        radial-gradient(circle at 38% 36%, rgba(14, 30, 58, 0.72), var(--bg) 68%);
+      background: radial-gradient(circle at 36% 34%, rgba(14, 30, 58, 0.72), var(--bg) 68%);
       color: var(--text);
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
     }
 
-    /* 상단 바 */
     header {
       display: flex;
       justify-content: space-between;
@@ -62,126 +48,77 @@
       gap: 12px;
       padding: 13px 22px;
       border-bottom: 1px solid var(--border);
-      background: rgba(3, 6, 13, 0.78);
+      background: rgba(3, 6, 13, 0.8);
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
       z-index: 20;
     }
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .brand {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      color: #f8fafc;
-    }
+    .brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: #f8fafc; }
     .brand span { color: var(--core-c2); transition: color 0.4s ease; }
     .brand-tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: var(--core-c2);
-      letter-spacing: 0.08em;
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.38);
+      color: var(--core-c2); letter-spacing: 0.06em;
+    }
+    .brand-tag.dual {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(245, 158, 11, 0.18));
+      border-color: rgba(251, 191, 36, 0.4);
+      color: #fde68a;
     }
     .hud-clock {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12px;
-      color: var(--muted);
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); padding: 4px 10px; border-radius: 6px;
+      background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border);
     }
 
-    .top-actions {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .top-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.75);
-      color: var(--muted);
+      display: inline-flex; align-items: center; gap: 8px; font-size: 12px;
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.75); color: var(--muted);
     }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #64748b;
-    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
     .badge.linked { color: #a7f3d0; border-color: rgba(16, 185, 129, 0.45); }
     .badge.linked .dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
 
     button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: rgba(24, 34, 54, 0.78);
-      color: #f8fafc;
-      border-radius: 10px;
-      padding: 8px 13px;
-      font-size: 13px;
-      transition: all 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      cursor: pointer; border: 1px solid var(--border); background: rgba(24, 34, 54, 0.78);
+      color: #f8fafc; border-radius: 10px; padding: 8px 13px; font-size: 13px;
+      transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     button:hover { border-color: var(--core-c2); background: rgba(30, 41, 59, 0.98); }
     button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.primary {
       background: linear-gradient(135deg, var(--core-c1), var(--core-c2));
-      color: #020617;
-      border: none;
-      font-weight: 700;
+      color: #020617; border: none; font-weight: 700;
     }
     button.primary.listening {
       background: linear-gradient(135deg, #ef4444, #f97316);
-      color: #fff;
-      box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
+      color: #fff; box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
     }
-    button.ghost {
-      background: transparent;
-      border-color: transparent;
-      color: var(--muted);
-      padding: 6px 10px;
+    button.collab-btn {
+      background: linear-gradient(135deg, #0ea5e9, #f59e0b);
+      color: #020617; border: none; font-weight: 700;
     }
-    button.ghost:hover {
-      color: #f8fafc;
-      background: rgba(30, 41, 59, 0.5);
-    }
+    button.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 6px 10px; }
+    button.ghost:hover { color: #f8fafc; background: rgba(30, 41, 59, 0.5); }
     button.icon-btn { padding: 8px 10px; }
-    button.toggle-on {
-      border-color: var(--core-c2);
-      background: rgba(56, 189, 248, 0.16);
-      color: #f8fafc;
-    }
+    button.toggle-on { border-color: var(--core-c2); background: rgba(56, 189, 248, 0.16); color: #f8fafc; }
 
-    /* 메인 영역 */
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 410px;
+      grid-template-columns: 1fr 440px;
       gap: 18px;
       padding: 18px 22px 22px;
-      max-width: 1460px;
+      max-width: 1500px;
       width: 100%;
       margin: 0 auto;
     }
-    @media (max-width: 1020px) {
+    @media (max-width: 1060px) {
       main { grid-template-columns: 1fr; padding: 14px; }
     }
 
@@ -192,11 +129,10 @@
       align-items: center;
       justify-content: space-between;
       position: relative;
-      min-height: 620px;
+      min-height: 640px;
       border-radius: 22px;
       border: 1px solid var(--border);
-      background:
-        radial-gradient(circle at 50% 42%, rgba(15, 29, 54, 0.55), rgba(3, 6, 13, 0.82) 72%);
+      background: radial-gradient(circle at 50% 40%, rgba(15, 29, 54, 0.58), rgba(3, 6, 13, 0.84) 72%);
       padding: 18px 20px 20px;
       overflow: hidden;
     }
@@ -208,33 +144,33 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
       z-index: 3;
     }
-    .telemetry-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .telemetry-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .telemetry-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(10, 16, 32, 0.72);
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; background: rgba(10, 16, 32, 0.72);
       border: 1px solid rgba(148, 163, 184, 0.16);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted);
+    }
+    .agent-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--border); background: rgba(15, 23, 42, 0.75);
+      transition: all 0.25s ease;
+    }
+    .agent-pill.gemini { color: var(--gemini); border-color: rgba(56, 189, 248, 0.35); }
+    .agent-pill.claude { color: var(--claude); border-color: rgba(245, 158, 11, 0.35); }
+    .agent-pill.active-speaker {
+      transform: scale(1.06);
+      box-shadow: 0 0 16px currentColor;
+      background: rgba(15, 23, 42, 0.96);
     }
 
-    /* 3D 캔버스 컨테이너 */
     .canvas-stage {
       position: relative;
       width: 100%;
-      height: 360px;
+      height: 350px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -243,215 +179,137 @@
       touch-action: none;
     }
     .canvas-stage:active { cursor: grabbing; }
-    #jarvis3dCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    #jarvis3dCanvas { width: 100%; height: 100%; display: block; }
     .canvas-hint {
-      position: absolute;
-      bottom: 6px;
-      right: 8px;
-      font-size: 11px;
-      color: rgba(148, 163, 184, 0.65);
-      pointer-events: none;
+      position: absolute; bottom: 6px; right: 8px; font-size: 11px;
+      color: rgba(148, 163, 184, 0.65); pointer-events: none;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    .hud-center {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      z-index: 3;
-    }
-
+    .hud-center { width: 100%; display: flex; flex-direction: column; align-items: center; z-index: 3; }
     .state-label {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--core-c2);
-      margin-bottom: 5px;
-      transition: color 0.4s ease;
+      font-size: 13px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--core-c2); margin-bottom: 5px; transition: color 0.4s ease;
     }
     .jarvis-subtitle {
-      font-size: 13px;
-      color: #cbd5e1;
-      text-align: center;
-      max-width: 580px;
-      min-height: 20px;
-      margin-bottom: 12px;
-      line-height: 1.45;
+      font-size: 13px; color: #cbd5e1; text-align: center; max-width: 600px;
+      min-height: 20px; margin-bottom: 12px; line-height: 1.45;
     }
 
-    /* 입력 컨트롤 */
-    .controls {
-      width: 100%;
-      max-width: 620px;
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
+    .controls { width: 100%; max-width: 660px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .controls input {
-      flex: 1;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(10, 16, 32, 0.9);
-      color: #f8fafc;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.2s ease;
+      flex: 1; min-width: 220px; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(10, 16, 32, 0.9);
+      color: #f8fafc; font-size: 14px; outline: none;
     }
     .controls input:focus { border-color: var(--core-c2); }
 
-    /* Antigravity JARVIS 7대 미션 칩 */
     .mission-section {
-      width: 100%;
-      max-width: 680px;
-      margin-top: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
+      width: 100%; max-width: 700px; margin-top: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
     }
-    .quick-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      justify-content: center;
-    }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
     .chip {
-      font-size: 12px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.68);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      color: #cbd5e1;
+      font-size: 12px; padding: 5px 10px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.68); border: 1px solid rgba(148, 163, 184, 0.2); color: #cbd5e1;
     }
-    .chip:hover {
-      border-color: var(--core-c2);
-      color: #fff;
-      background: rgba(30, 41, 59, 0.92);
+    .chip:hover { border-color: var(--core-c2); color: #fff; background: rgba(30, 41, 59, 0.92); }
+    .chip.collab-chip {
+      border-color: rgba(251, 191, 36, 0.38);
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.14), rgba(245, 158, 11, 0.14));
+      color: #fef3c7;
     }
 
     .bottom-toolbar {
-      margin-top: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      justify-content: center;
-      align-items: center;
+      margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center;
     }
-    .bottom-toolbar button {
-      font-size: 12px;
-      padding: 5px 10px;
-      border-radius: 8px;
-    }
-    .toolbar-divider {
-      width: 1px;
-      height: 18px;
-      background: var(--border);
-      margin: 0 4px;
-    }
+    .bottom-toolbar button { font-size: 12px; padding: 5px 10px; border-radius: 8px; }
+    .toolbar-divider { width: 1px; height: 18px; background: var(--border); margin: 0 4px; }
 
-    /* 우측 에어락 & 아카이브 패널 */
+    /* 우측 패널 */
     aside {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      border-radius: 22px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      padding: 18px;
-      backdrop-filter: blur(12px);
-      min-height: 620px;
+      display: flex; flex-direction: column; gap: 12px;
+      border-radius: 22px; border: 1px solid var(--border);
+      background: var(--panel); padding: 16px; backdrop-filter: blur(12px);
+      min-height: 640px;
     }
 
     .panel-tabs {
-      display: flex;
-      gap: 6px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
+      display: flex; gap: 5px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
     }
     .tab-btn {
-      flex: 1;
-      font-size: 12px;
-      padding: 8px;
-      border-radius: 10px;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      font-weight: 600;
+      flex: 1; font-size: 12px; padding: 8px 4px; border-radius: 10px;
+      background: transparent; border: 1px solid transparent; color: var(--muted); font-weight: 600;
+      white-space: nowrap;
     }
-    .tab-btn.active {
-      background: rgba(30, 41, 59, 0.9);
-      border-color: var(--border);
-      color: #f8fafc;
-    }
+    .tab-btn.active { background: rgba(30, 41, 59, 0.92); border-color: var(--border); color: #f8fafc; }
     .tab-count {
-      font-size: 11px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.16);
-      color: #cbd5e1;
+      font-size: 11px; padding: 1px 6px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16); color: #cbd5e1;
     }
-    .tab-btn.active .tab-count.warn {
-      background: rgba(250, 204, 21, 0.2);
-      color: #fde047;
-    }
+    .tab-btn.active .tab-count.warn { background: rgba(250, 204, 21, 0.2); color: #fde047; }
+    .tab-btn.active .tab-count.dual { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
 
-    .panel-view {
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-      flex: 1;
-      min-height: 0;
-    }
+    .panel-view { display: none; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
     .panel-view.active { display: flex; }
 
     .airlock-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted);
+    }
+
+    /* 멀티 에이전트 협업실 (Gemini × Claude) */
+    .collab-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.25);
       font-size: 12px;
-      color: var(--muted);
     }
-
-    .card-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      max-height: 500px;
-      overflow-y: auto;
-      padding-right: 2px;
+    .collab-feed {
+      display: flex; flex-direction: column; gap: 10px;
+      max-height: 455px; overflow-y: auto; padding-right: 2px;
     }
+    .msg-bubble {
+      padding: 12px; border-radius: 14px; font-size: 13px; line-height: 1.55;
+      background: rgba(15, 23, 42, 0.92); border: 1px solid var(--border);
+      animation: fadeSlide 0.25s ease;
+    }
+    .msg-bubble.gemini {
+      border-left: 3px solid var(--gemini);
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.1), rgba(15, 23, 42, 0.94));
+    }
+    .msg-bubble.claude {
+      border-left: 3px solid var(--claude);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.1), rgba(15, 23, 42, 0.94));
+    }
+    .msg-bubble.system {
+      border-left: 3px solid var(--success);
+      background: rgba(16, 185, 129, 0.08);
+      font-size: 12px;
+    }
+    .msg-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px; font-size: 12px; font-weight: 700;
+    }
+    .msg-head .agent-name.gemini { color: var(--gemini); }
+    .msg-head .agent-name.claude { color: var(--claude); }
+    .msg-head .round-tag {
+      font-size: 11px; font-weight: 500; color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .msg-body { color: #e2e8f0; white-space: pre-wrap; word-break: break-word; }
 
+    .card-list { display: flex; flex-direction: column; gap: 12px; max-height: 500px; overflow-y: auto; padding-right: 2px; }
     .empty-state {
-      font-size: 13px;
-      color: var(--muted);
-      text-align: center;
-      padding: 36px 16px;
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-      line-height: 1.65;
+      font-size: 13px; color: var(--muted); text-align: center; padding: 32px 16px;
+      border: 1px dashed var(--border); border-radius: 14px; line-height: 1.65;
     }
 
     .airlock-card {
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1.5px solid rgba(250, 204, 21, 0.68);
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.12);
+      padding: 14px; border-radius: 14px; background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(250, 204, 21, 0.68); box-shadow: 0 0 18px rgba(250, 204, 21, 0.12);
       animation: fadeSlide 0.25s ease;
     }
-    .archive-card {
-      padding: 13px;
-      border-radius: 14px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid var(--border);
-    }
+    .archive-card { padding: 13px; border-radius: 14px; background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border); }
     .archive-card.approved { border-left: 3px solid var(--success); }
     .archive-card.rejected { border-left: 3px solid var(--danger); }
 
@@ -460,22 +318,10 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
     .airlock-card h3 { font-size: 14px; color: #fde047; line-height: 1.35; }
     .archive-card h3 { font-size: 13px; color: #f8fafc; line-height: 1.35; }
-    .status-pill {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-      font-weight: 600;
-    }
+    .status-pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; font-weight: 600; }
     .status-pill.pending { background: rgba(250, 204, 21, 0.16); color: #fde047; }
     .status-pill.approved { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
     .status-pill.rejected { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
@@ -483,51 +329,26 @@
     .card-meta { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
     .card-summary { font-size: 13px; color: #cbd5e1; line-height: 1.5; margin-bottom: 10px; }
     .card-details {
-      display: none;
-      margin-bottom: 10px;
-      padding: 10px;
-      border-radius: 10px;
-      background: rgba(2, 6, 23, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      font-size: 12px;
-      color: #cbd5e1;
-      line-height: 1.55;
-      white-space: pre-wrap;
+      display: none; margin-bottom: 10px; padding: 10px; border-radius: 10px;
+      background: rgba(2, 6, 23, 0.72); border: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 12px; color: #cbd5e1; line-height: 1.55; white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      max-height: 220px; overflow-y: auto;
     }
     .card-details.open { display: block; }
 
     .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn-approve {
-      background: #facc15;
-      color: #020617;
-      border: none;
-      font-weight: 700;
-      padding: 6px 12px;
-      font-size: 12px;
-    }
+    .btn-approve { background: #facc15; color: #020617; border: none; font-weight: 700; padding: 6px 12px; font-size: 12px; }
     .btn-approve:hover { background: #fde047; }
-    .btn-reject {
-      background: rgba(244, 63, 94, 0.14);
-      color: #fda4af;
-      border: 1px solid rgba(244, 63, 94, 0.38);
-      padding: 6px 11px;
-      font-size: 12px;
-    }
+    .btn-reject { background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.38); padding: 6px 11px; font-size: 12px; }
     .btn-reject:hover { background: rgba(244, 63, 94, 0.28); border-color: #fb7185; }
     .btn-detail { padding: 6px 10px; font-size: 12px; color: var(--muted); }
 
     .log-box {
-      flex: 1;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      color: var(--muted);
-      max-height: 500px;
-      overflow-y: auto;
-      line-height: 1.65;
-      padding: 10px;
-      border-radius: 12px;
-      background: rgba(2, 6, 23, 0.55);
-      border: 1px solid var(--border);
+      flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; color: var(--muted); max-height: 500px; overflow-y: auto;
+      line-height: 1.65; padding: 10px; border-radius: 12px;
+      background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border);
     }
     .log-entry { padding: 2px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.06); }
     .log-entry.jarvis { color: #fde68a; }
@@ -536,57 +357,30 @@
 
     /* 설정 모달 */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.72);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.74); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%;
-      max-width: 440px;
-      background: var(--panel-solid);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+      background: var(--panel-solid); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
-    .modal h3 {
-      font-size: 15px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .modal h3 { font-size: 15px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .modal-section-title {
+      font-size: 12px; font-weight: 700; color: var(--core-c2); letter-spacing: 0.06em;
+      margin: 14px 0 10px; padding-top: 12px; border-top: 1px solid var(--border);
     }
-    .form-group {
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .form-group label {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-    }
+    .form-group { margin-bottom: 11px; display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
     .form-group select,
     .form-group input[type="text"],
     .form-group input[type="password"] {
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.9);
-      color: #f8fafc;
-      font-size: 13px;
-      outline: none;
+      padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9); color: #f8fafc; font-size: 13px; outline: none;
     }
     .form-group input[type="range"] { width: 100%; accent-color: var(--core-c2); }
+    .helper-text { font-size: 11px; color: var(--muted); line-height: 1.45; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
   </style>
 </head>
@@ -595,14 +389,15 @@
     <div class="brand-group">
       <div class="brand">ANTIGRAVITY <span>JARVIS</span></div>
       <span class="brand-tag">3D CORE</span>
+      <span class="brand-tag dual">GEMINI × CLAUDE</span>
       <div class="hud-clock" id="hudClock">00:00:00</div>
     </div>
     <div class="top-actions">
-      <div class="badge" id="linkStatus"><span class="dot"></span> 가상 모드 (폴더 미연결)</div>
+      <div class="badge" id="linkStatus"><span class="dot"></span> 가상 모드</div>
       <button id="connectBtn">📂 폴더 연결</button>
-      <button id="simBtn">⚡ 가상 결과 테스트</button>
+      <button id="simBtn">⚡ 테스트 카드</button>
       <button id="muteBtn" class="icon-btn" title="음성 출력 켜기/끄기">🔊</button>
-      <button id="settingsBtn" class="icon-btn" title="TTS 및 시스템 설정">⚙️</button>
+      <button id="settingsBtn" class="icon-btn" title="Gemini/Claude API 및 TTS 설정">⚙️ API·설정</button>
     </div>
   </header>
 
@@ -610,15 +405,15 @@
     <section class="stage">
       <div class="stage-telemetry">
         <div class="telemetry-group">
-          <span class="telemetry-pill" id="modeTelemetry">MODE: VIRTUAL</span>
-          <span class="telemetry-pill" id="fpsTelemetry">3D ENGINE: 60 FPS</span>
+          <span class="agent-pill gemini" id="pillGemini">🔵 GEMINI · 설계/검증</span>
+          <span class="agent-pill claude" id="pillClaude">🟠 CLAUDE · 구현/리뷰</span>
         </div>
         <div class="telemetry-group">
-          <span class="telemetry-pill" id="queueTelemetry">AIRLOCK: 0 PENDING</span>
+          <span class="telemetry-pill" id="aiModeTelemetry">AI: SIMULATION</span>
+          <span class="telemetry-pill" id="fpsTelemetry">3D: 60 FPS</span>
         </div>
       </div>
 
-      <!-- 실시간 3D 홀로그램 코어 캔버스 -->
       <div class="canvas-stage" id="canvasStage" title="드래그하여 3D 회전 · 스크롤 확대/축소 · 더블클릭 음성 명령">
         <canvas id="jarvis3dCanvas"></canvas>
         <div class="canvas-hint">DRAG: 3D ORBIT · SCROLL: ZOOM · DBL-CLICK: VOICE</div>
@@ -626,31 +421,30 @@
 
       <div class="hud-center">
         <div class="state-label" id="stateLabel">IDLE · STANDBY</div>
-        <div class="jarvis-subtitle" id="jarvisSubtitle">3D 홀로그램 코어를 드래그해 회전하거나, 명령을 입력해 보세요.</div>
+        <div class="jarvis-subtitle" id="jarvisSubtitle">프로젝트 목표를 입력하고 [🤝 공동 실행]을 누르면 Gemini와 Claude가 실시간 교차 토론 후 패치를 생성합니다.</div>
 
         <div class="controls">
           <button id="micBtn" class="primary">🎤 말하기</button>
-          <input id="commandInput" type="text" placeholder="명령을 입력하거나 마이크를 눌러 말씀하세요 (예: 승인해, 경쟁사 3곳 분석)" />
-          <button id="sendBtn">전송</button>
+          <input id="commandInput" type="text" placeholder="공동 프로젝트 목표 입력 (예: 로그인 페이지에 다크모드와 입력 검증 추가해줘)" />
+          <button id="collabRunBtn" class="collab-btn">🤝 공동 실행</button>
+          <button id="sendBtn">단독 실행</button>
         </div>
 
         <div class="mission-section">
           <div class="quick-chips">
-            <button class="chip" data-cmd="고객 시점으로 우리 웹사이트 가입 절차 테스트해줘">🧪 가입 테스트</button>
-            <button class="chip" data-cmd="메시지 확인해서 방문 예약 8건 조율해줘">📅 예약 조율</button>
+            <button class="chip collab-chip" data-collab="랜딩 페이지에 반응형 네비게이션과 다크모드 토글을 설계하고 구현해줘">🤝 UI 공동 개발</button>
+            <button class="chip collab-chip" data-collab="현재 프로젝트의 보안 취약점과 성능 병목을 찾아 리팩토링 패치를 만들어줘">🛡️ 보안·성능 합동 리뷰</button>
+            <button class="chip collab-chip" data-collab="신규 API 엔드포인트 명세서와 테스트 코드를 함께 작성해줘">⚙️ API·테스트 공동 제작</button>
             <button class="chip" data-cmd="경쟁사 3곳 분석해서 차별점 찾아줘">🔍 경쟁사 분석</button>
-            <button class="chip" data-cmd="신규 캠페인 영상 기획안 만들어줘">🎬 영상 캠페인</button>
-            <button class="chip" data-cmd="사진 6장으로 3D 무빙 투어 초안 만들어줘">🏠 3D 무빙 투어</button>
             <button class="chip" data-cmd="내가 약속하고 잊어버린 할 일 찾아줘">🧠 잊은 약속 찾기</button>
-            <button class="chip" data-cmd="업무 자동화용 미니 툴 초안 제작해줘">🛠️ 미니 툴 제작</button>
             <button class="chip" data-cmd="승인해">✅ 승인해</button>
           </div>
 
           <div class="bottom-toolbar">
-            <button onclick="setCoreState('idle')">대기(파랑)</button>
-            <button onclick="setCoreState('thinking')">생각(보라)</button>
+            <button onclick="setCoreState('idle')">대기</button>
+            <button onclick="setCoreState('gemini')">Gemini(파랑)</button>
+            <button onclick="setCoreState('claude')">Claude(금색)</button>
             <button onclick="setCoreState('working')">작업(초록)</button>
-            <button onclick="setCoreState('speaking')">말하기(금색)</button>
             <span class="toolbar-divider"></span>
             <button id="toggleMeshBtn" class="toggle-on">🌐 3D 메쉬</button>
             <button id="toggleGridBtn" class="toggle-on">📡 홀로그램 바닥</button>
@@ -662,7 +456,10 @@
 
     <aside>
       <div class="panel-tabs">
-        <button class="tab-btn active" data-tab="airlock">
+        <button class="tab-btn active" data-tab="collab">
+          🤝 협업실 <span class="tab-count dual" id="collabCount">0</span>
+        </button>
+        <button class="tab-btn" data-tab="airlock">
           승인 대기 <span class="tab-count warn" id="pendingCount">0</span>
         </button>
         <button class="tab-btn" data-tab="archive">
@@ -673,30 +470,50 @@
         </button>
       </div>
 
-      <div class="panel-view active" id="tab-airlock">
-        <div class="airlock-header">
-          <span>AIRLOCK · Nothing goes out without a yes</span>
-          <button class="ghost" id="approveAllBtn" style="font-size:12px;display:none;">모두 승인</button>
+      <!-- Gemini × Claude 협업실 탭 -->
+      <div class="panel-view active" id="tab-collab">
+        <div class="collab-bar">
+          <span id="collabStatusText">🔵 Gemini ↔ 🟠 Claude 대기 중</span>
+          <button class="ghost" id="clearCollabBtn" style="font-size:12px;">대화 초기화</button>
         </div>
-        <div class="card-list" id="airlockList">
+        <div class="collab-feed" id="collabFeed">
           <div class="empty-state">
-            대기 중인 결과가 없습니다.<br />
-            미션 버튼을 누르거나 명령을 입력해 보세요.<br />
-            <strong>모든 결과는 승인 전 Airlock에 격리됩니다.</strong>
+            <strong>Gemini × Claude 실시간 교차 협업실</strong><br />
+            1) 🔵 Gemini: 아키텍처 설계 & 요구사항 분석<br />
+            2) 🟠 Claude: 비평 & 실제 코드/패치 작성<br />
+            3) 🔵 Gemini: 교차 검증 & 리스크 보완<br />
+            4) 🟠 Claude: 최종 합의안 → <strong>Airlock 격리</strong><br /><br />
+            상단 <strong>[⚙️ API·설정]</strong>에서 실제 API 키 또는 로컬 서버를 연결할 수 있습니다.
           </div>
         </div>
       </div>
 
+      <!-- Airlock 탭 -->
+      <div class="panel-view" id="tab-airlock">
+        <div class="airlock-header">
+          <span>AIRLOCK · 승인 전 프로젝트 변경 격리함</span>
+          <button class="ghost" id="approveAllBtn" style="font-size:12px;display:none;">모두 승인</button>
+        </div>
+        <div class="card-list" id="airlockList">
+          <div class="empty-state">
+            대기 중인 패치/결과가 없습니다.<br />
+            <strong>모든 변경은 승인 전 Airlock에 격리됩니다.</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Archive 탭 -->
       <div class="panel-view" id="tab-archive">
         <div class="airlock-header">
-          <span>ARCHIVE · 처리 완료 기록</span>
-          <button class="ghost" id="clearArchiveBtn" style="font-size:12px;">기록 비우기</button>
+          <span>ARCHIVE · 승인/반려 완료 기록</span>
+          <button class="ghost" id="clearArchiveBtn" style="font-size:12px;">비우기</button>
         </div>
         <div class="card-list" id="archiveList">
           <div class="empty-state">아직 아카이브된 작업이 없습니다.</div>
         </div>
       </div>
 
+      <!-- Logs 탭 -->
       <div class="panel-view" id="tab-logs">
         <div class="airlock-header">
           <span>SYSTEM TELEMETRY LOGS</span>
@@ -707,46 +524,62 @@
     </aside>
   </main>
 
-  <!-- 설정 모달 -->
+  <!-- API & TTS 설정 모달 -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <h3>
-        <span>⚙️ JARVIS 음성 & 어댑터 설정</span>
+        <span>⚙️ Gemini × Claude API & 음성 설정</span>
         <button class="ghost" id="closeSettingsBtn">✕</button>
       </h3>
 
       <div class="form-group">
-        <label>TTS 엔진 (Provider)</label>
-        <select id="cfgProvider">
-          <option value="browser">Browser SpeechSynthesis (무료 기본)</option>
-          <option value="elevenlabs">ElevenLabs API (고품질 커스텀)</option>
+        <label>멀티 에이전트 실행 모드</label>
+        <select id="cfgAiMode">
+          <option value="simulation">시뮬레이션 모드 (API 키 없이 즉시 체험)</option>
+          <option value="backend">로컬/Cloud Run 협업 서버 (collab_server.py · 권장)</option>
+          <option value="direct">브라우저 직접 API 호출 (Gemini + Claude 키 입력)</option>
         </select>
+        <span class="helper-text">실제 파일 자동 수정과 API 키 보호를 위해서는 <code>python3 collab_server.py</code> 또는 Cloud Run 백엔드 모드를 권장합니다.</span>
       </div>
 
-      <div class="form-group" id="browserVoiceGroup">
+      <div id="backendConfigGroup" style="display:none;">
+        <div class="form-group">
+          <label>협업 서버 URL</label>
+          <input type="text" id="cfgBackendUrl" placeholder="http://localhost:8787" />
+        </div>
+      </div>
+
+      <div id="directConfigGroup" style="display:none;">
+        <div class="form-group">
+          <label>🔵 Google Gemini API Key</label>
+          <input type="password" id="cfgGeminiKey" placeholder="AIza..." />
+        </div>
+        <div class="form-group">
+          <label>Gemini 모델명</label>
+          <input type="text" id="cfgGeminiModel" placeholder="gemini-2.5-flash" />
+        </div>
+        <div class="form-group">
+          <label>🟠 Anthropic Claude API Key</label>
+          <input type="password" id="cfgClaudeKey" placeholder="sk-ant-..." />
+        </div>
+        <div class="form-group">
+          <label>Claude 모델명</label>
+          <input type="text" id="cfgClaudeModel" placeholder="claude-sonnet-4-20250514" />
+        </div>
+      </div>
+
+      <div class="modal-section-title">🔊 음성 출력 (TTS) 설정</div>
+      <div class="form-group">
         <label>한국어 음성 선택</label>
         <select id="cfgVoice"></select>
       </div>
-
       <div class="form-group">
         <label><span>말하기 속도 (Rate)</span><span id="rateVal">1.02</span></label>
         <input type="range" id="cfgRate" min="0.7" max="1.5" step="0.02" value="1.02" />
       </div>
-
       <div class="form-group">
         <label><span>음높이 (Pitch)</span><span id="pitchVal">1.00</span></label>
         <input type="range" id="cfgPitch" min="0.7" max="1.4" step="0.05" value="1.0" />
-      </div>
-
-      <div id="elevenLabsGroup" style="display:none;">
-        <div class="form-group">
-          <label>ElevenLabs API Key</label>
-          <input type="password" id="cfgElevenKey" placeholder="sk_..." />
-        </div>
-        <div class="form-group">
-          <label>ElevenLabs Voice ID</label>
-          <input type="text" id="cfgElevenVoice" placeholder="예: 21m00Tcm4TlvDq8ikWAM" />
-        </div>
       </div>
 
       <div class="modal-actions">
@@ -758,20 +591,22 @@
 
   <script>
     // =========================================================================
-    // 1. REAL-TIME 3D HOLOGRAPHIC JARVIS CORE ENGINE (Pure 3D Projection)
+    // 1. REAL-TIME 3D HOLOGRAPHIC JARVIS CORE ENGINE
     // =========================================================================
     const STATE_PALETTES = {
       idle:     { c1: [14, 165, 233],  c2: [56, 189, 248],  speed: 0.45, energy: 0.18 },
       thinking: { c1: [139, 92, 246],  c2: [192, 132, 252], speed: 1.05, energy: 0.55 },
       working:  { c1: [16, 185, 129],  c2: [52, 211, 153],  speed: 1.55, energy: 0.72 },
-      speaking: { c1: [245, 158, 11],  c2: [253, 224, 71],  speed: 0.95, energy: 0.95 }
+      speaking: { c1: [245, 158, 11],  c2: [253, 224, 71],  speed: 0.95, energy: 0.95 },
+      gemini:   { c1: [37, 99, 235],   c2: [56, 189, 248],  speed: 1.35, energy: 0.78 },
+      claude:   { c1: [217, 119, 6],   c2: [251, 191, 36],  speed: 1.35, energy: 0.78 }
     };
 
     const engine3D = {
       canvas: document.getElementById('jarvis3dCanvas'),
       ctx: null,
       width: 600,
-      height: 360,
+      height: 350,
       dpr: Math.min(window.devicePixelRatio || 1, 2),
       state: 'idle',
       curC1: [...STATE_PALETTES.idle.c1],
@@ -780,7 +615,6 @@
       audioEnergy: 0.18,
       targetEnergy: 0.18,
       time: 0,
-      // 인터랙티브 3D 카메라
       rotX: 0.28,
       rotY: 0.0,
       velX: 0,
@@ -795,12 +629,10 @@
       particles: [],
       meshVertices: [],
       meshEdges: [],
-      synapses: [],
       rings: []
     };
 
     function init3DGeometry() {
-      // 1) 1,400개 3D 피보나치 구형 + 플라즈마 쉘 파티클
       const N = 1350;
       const goldenAngle = Math.PI * (3 - Math.sqrt(5));
       for (let i = 0; i < N; i++) {
@@ -809,17 +641,12 @@
         const theta = goldenAngle * i;
         const layer = i % 5 === 0 ? 1.18 + Math.random() * 0.18 : (i % 3 === 0 ? 0.62 + Math.random() * 0.2 : 0.96 + Math.random() * 0.08);
         engine3D.particles.push({
-          bx: Math.cos(theta) * radiusAtY,
-          by: y,
-          bz: Math.sin(theta) * radiusAtY,
-          r: layer,
-          phase: Math.random() * Math.PI * 2,
-          size: i % 11 === 0 ? 2.4 : 1.15 + Math.random() * 0.9,
-          bright: i % 5 === 0
+          bx: Math.cos(theta) * radiusAtY, by: y, bz: Math.sin(theta) * radiusAtY,
+          r: layer, phase: Math.random() * Math.PI * 2,
+          size: i % 11 === 0 ? 2.4 : 1.15 + Math.random() * 0.9, bright: i % 5 === 0
         });
       }
 
-      // 2) 3D Geodesic Icosahedron Wireframe (내부 홀로그램 코어)
       const t = (1 + Math.sqrt(5)) / 2;
       const rawVerts = [
         [-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0],
@@ -829,15 +656,12 @@
         const len = Math.hypot(x, y, z);
         return [x / len, y / len, z / len];
       });
-
       const faces = [
         [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
         [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
         [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
         [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]
       ];
-
-      // 1회 세분화(Subdivide)하여 정교한 3D 지오데식 구체 생성
       const vertMap = new Map();
       const verts = [...rawVerts];
       function getMid(i1, i2) {
@@ -851,27 +675,19 @@
         vertMap.set(key, idx);
         return idx;
       }
-
       const edgeSet = new Set();
       function addEdge(a, b) {
         const key = a < b ? `${a}_${b}` : `${b}_${a}`;
-        if (!edgeSet.has(key)) {
-          edgeSet.add(key);
-          engine3D.meshEdges.push([a, b]);
-        }
+        if (!edgeSet.has(key)) { edgeSet.add(key); engine3D.meshEdges.push([a, b]); }
       }
-
       faces.forEach(([a, b, c]) => {
-        const ab = getMid(a, b);
-        const bc = getMid(b, c);
-        const ca = getMid(c, a);
+        const ab = getMid(a, b), bc = getMid(b, c), ca = getMid(c, a);
         [[a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]].forEach(([u, v, w]) => {
           addEdge(u, v); addEdge(v, w); addEdge(w, u);
         });
       });
       engine3D.meshVertices = verts;
 
-      // 3) 3D 자이로스코프 아크 링 (다축 회전 + 눈금 세그먼트)
       engine3D.rings = [
         { radius: 1.44, tiltX: 1.15, tiltZ: 0.25, speed: 0.65, segments: 64, dashed: false, ticks: true, alpha: 0.65 },
         { radius: 1.62, tiltX: -0.95, tiltZ: 0.62, speed: -0.48, segments: 72, dashed: true, ticks: false, alpha: 0.5 },
@@ -896,7 +712,6 @@
     }
 
     function rotatePoint(x, y, z, rx, ry) {
-      // Y축 회전 후 X축 회전
       const cosY = Math.cos(ry), sinY = Math.sin(ry);
       const x1 = x * cosY - z * sinY;
       const z1 = x * sinY + z * cosY;
@@ -909,36 +724,24 @@
     function project3D(x, y, z, scale, cx, cy) {
       const fov = 4.4;
       const depth = fov / (fov + z);
-      return {
-        x: cx + x * scale * depth,
-        y: cy + y * scale * depth,
-        z,
-        depth
-      };
+      return { x: cx + x * scale * depth, y: cy + y * scale * depth, z, depth };
     }
 
-    let fpsFrames = 0;
-    let lastFpsTime = performance.now();
-
+    let fpsFrames = 0, lastFpsTime = performance.now();
     function render3DFrame(now) {
       requestAnimationFrame(render3DFrame);
       if (!engine3D.ctx) return;
 
       fpsFrames++;
       if (now - lastFpsTime >= 1000) {
-        document.getElementById('fpsTelemetry').textContent = `3D ENGINE: ${fpsFrames} FPS`;
-        fpsFrames = 0;
-        lastFpsTime = now;
+        document.getElementById('fpsTelemetry').textContent = `3D: ${fpsFrames} FPS`;
+        fpsFrames = 0; lastFpsTime = now;
       }
 
-      const ctx = engine3D.ctx;
-      const w = engine3D.width;
-      const h = engine3D.height;
-      const cx = w * 0.5;
-      const cy = h * 0.47;
+      const ctx = engine3D.ctx, w = engine3D.width, h = engine3D.height;
+      const cx = w * 0.5, cy = h * 0.47;
       const baseScale = Math.min(w, h) * 0.25 * engine3D.zoom;
 
-      // 상태 색상·속도 부드럽게 보간
       const target = STATE_PALETTES[engine3D.state] || STATE_PALETTES.idle;
       for (let i = 0; i < 3; i++) {
         engine3D.curC1[i] += (target.c1[i] - engine3D.curC1[i]) * 0.06;
@@ -946,26 +749,22 @@
       }
       engine3D.curSpeed += (target.speed - engine3D.curSpeed) * 0.05;
 
-      // 음성/작업 에너지 시뮬레이션
-      if (engine3D.state === 'speaking') {
-        engine3D.targetEnergy = 0.55 + Math.abs(Math.sin(engine3D.time * 9.5) * Math.cos(engine3D.time * 4.3)) * 0.65;
-      } else if (engine3D.state === 'thinking') {
-        engine3D.targetEnergy = 0.35 + Math.abs(Math.sin(engine3D.time * 4.2)) * 0.35;
+      if (engine3D.state === 'speaking' || engine3D.state === 'gemini' || engine3D.state === 'claude') {
+        engine3D.targetEnergy = 0.55 + Math.abs(Math.sin(engine3D.time * 9.5) * Math.cos(engine3D.time * 4.3)) * 0.6;
       } else if (engine3D.state === 'working') {
         engine3D.targetEnergy = 0.48 + Math.abs(Math.sin(engine3D.time * 7.0)) * 0.4;
+      } else if (engine3D.state === 'thinking') {
+        engine3D.targetEnergy = 0.35 + Math.abs(Math.sin(engine3D.time * 4.2)) * 0.35;
       } else {
         engine3D.targetEnergy = 0.14 + Math.sin(engine3D.time * 1.8) * 0.05;
       }
       engine3D.audioEnergy += (engine3D.targetEnergy - engine3D.audioEnergy) * 0.14;
-
       engine3D.time += 0.016 * engine3D.curSpeed;
 
-      // 드래그 관성 + 자동 회전
       if (!engine3D.isDragging) {
         engine3D.rotY += 0.0055 * engine3D.curSpeed + engine3D.velY;
         engine3D.rotX += engine3D.velX;
-        engine3D.velX *= 0.93;
-        engine3D.velY *= 0.93;
+        engine3D.velX *= 0.93; engine3D.velY *= 0.93;
         engine3D.rotX = Math.max(-1.15, Math.min(1.15, engine3D.rotX));
       }
 
@@ -973,8 +772,6 @@
       const [r2, g2, b2] = engine3D.curC2.map(Math.round);
 
       ctx.clearRect(0, 0, w, h);
-
-      // 1) 중앙 코어 볼류메트릭 글로우
       const glowRadius = baseScale * (1.85 + engine3D.audioEnergy * 0.45);
       const bgGlow = ctx.createRadialGradient(cx, cy, baseScale * 0.1, cx, cy, glowRadius);
       bgGlow.addColorStop(0, `rgba(${r2}, ${g2}, ${b2}, ${0.34 + engine3D.audioEnergy * 0.18})`);
@@ -986,7 +783,6 @@
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
 
-      // 2) 3D 홀로그램 바닥 레이더 그리드
       if (engine3D.showGrid) {
         const floorY = 1.68;
         ctx.strokeStyle = `rgba(${r1}, ${g1}, ${b1}, 0.22)`;
@@ -997,77 +793,54 @@
             const ang = (s / 48) * Math.PI * 2 + engine3D.time * 0.25;
             const [rx, ry, rz] = rotatePoint(Math.cos(ang) * ringR, floorY, Math.sin(ang) * ringR, Math.max(0.22, engine3D.rotX * 0.45 + 0.32), engine3D.rotY * 0.3);
             const p = project3D(rx, ry, rz, baseScale, cx, cy);
-            if (s === 0) ctx.moveTo(p.x, p.y);
-            else ctx.lineTo(p.x, p.y);
+            if (s === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
           }
           ctx.stroke();
         }
-        // 방사형 축선
         for (let k = 0; k < 8; k++) {
           const ang = (k / 8) * Math.PI * 2 + engine3D.time * 0.25;
           const [x1, y1, z1] = rotatePoint(Math.cos(ang) * 0.4, floorY, Math.sin(ang) * 0.4, Math.max(0.22, engine3D.rotX * 0.45 + 0.32), engine3D.rotY * 0.3);
           const [x2, y2, z2] = rotatePoint(Math.cos(ang) * 2.25, floorY, Math.sin(ang) * 2.25, Math.max(0.22, engine3D.rotX * 0.45 + 0.32), engine3D.rotY * 0.3);
           const p1 = project3D(x1, y1, z1, baseScale, cx, cy);
           const p2 = project3D(x2, y2, z2, baseScale, cx, cy);
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
         }
       }
 
-      // 3) 3D 자이로스코프 아크 링
       engine3D.rings.forEach((ring, idx) => {
         const spin = engine3D.time * ring.speed * 1.4;
         const cosTX = Math.cos(ring.tiltX), sinTX = Math.sin(ring.tiltX);
         const cosTZ = Math.cos(ring.tiltZ), sinTZ = Math.sin(ring.tiltZ);
         const rRad = ring.radius * (1 + engine3D.audioEnergy * (idx === 0 ? 0.08 : 0.04));
-
-        ctx.strokeStyle = `rgba(${r2}, ${g2}, ${b2}, ${ring.alpha})`;
         ctx.lineWidth = idx === 0 ? 1.5 : 1.0;
 
         for (let s = 0; s < ring.segments; s++) {
           if (ring.dashed && s % 3 === 0) continue;
           const a0 = (s / ring.segments) * Math.PI * 2 + spin;
           const a1 = ((s + 0.72) / ring.segments) * Math.PI * 2 + spin;
-
           const pts = [a0, a1].map(a => {
-            const lx = Math.cos(a) * rRad;
-            const ly = Math.sin(a) * rRad;
-            // 로컬 틸트 X -> Z
-            const y1 = ly * cosTX;
-            const z1 = ly * sinTX;
-            const x2 = lx * cosTZ - y1 * sinTZ;
-            const y2 = lx * sinTZ + y1 * cosTZ;
+            const lx = Math.cos(a) * rRad, ly = Math.sin(a) * rRad;
+            const y1 = ly * cosTX, z1 = ly * sinTX;
+            const x2 = lx * cosTZ - y1 * sinTZ, y2 = lx * sinTZ + y1 * cosTZ;
             const [wx, wy, wz] = rotatePoint(x2, y2, z1, engine3D.rotX, engine3D.rotY);
             return project3D(wx, wy, wz, baseScale, cx, cy);
           });
-
           const depthAlpha = Math.max(0.12, Math.min(1, (pts[0].depth - 0.55) * 1.6));
           ctx.strokeStyle = `rgba(${r2}, ${g2}, ${b2}, ${ring.alpha * depthAlpha})`;
-          ctx.beginPath();
-          ctx.moveTo(pts[0].x, pts[0].y);
-          ctx.lineTo(pts[1].x, pts[1].y);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.stroke();
 
-          // HUD 눈금(Tick)
           if (ring.ticks && s % 4 === 0) {
             const tickRad = rRad + 0.08 + engine3D.audioEnergy * 0.06;
-            const lx = Math.cos(a0) * tickRad;
-            const ly = Math.sin(a0) * tickRad;
+            const lx = Math.cos(a0) * tickRad, ly = Math.sin(a0) * tickRad;
             const y1 = ly * cosTX, z1 = ly * sinTX;
             const x2 = lx * cosTZ - y1 * sinTZ, y2 = lx * sinTZ + y1 * cosTZ;
             const [wx, wy, wz] = rotatePoint(x2, y2, z1, engine3D.rotX, engine3D.rotY);
             const pt = project3D(wx, wy, wz, baseScale, cx, cy);
-            ctx.beginPath();
-            ctx.moveTo(pts[0].x, pts[0].y);
-            ctx.lineTo(pt.x, pt.y);
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
           }
         }
       });
 
-      // 4) 3D Geodesic Wireframe Mesh (오디오 반응형 변형)
       if (engine3D.showMesh) {
         const projectedVerts = engine3D.meshVertices.map(([vx, vy, vz], i) => {
           const pulse = 1 + Math.sin(engine3D.time * 3.5 + i * 0.7) * 0.045 * (0.4 + engine3D.audioEnergy * 1.8);
@@ -1075,42 +848,29 @@
           const [rx, ry, rz] = rotatePoint(vx * scaleM, vy * scaleM, vz * scaleM, engine3D.rotX, engine3D.rotY * 1.15);
           return project3D(rx, ry, rz, baseScale, cx, cy);
         });
-
         ctx.lineWidth = 0.9;
         for (let i = 0; i < engine3D.meshEdges.length; i++) {
           const [a, b] = engine3D.meshEdges[i];
-          const pa = projectedVerts[a];
-          const pb = projectedVerts[b];
-          const avgDepth = (pa.depth + pb.depth) * 0.5;
-          const alpha = Math.max(0.06, Math.min(0.55, (avgDepth - 0.6) * 0.95));
+          const pa = projectedVerts[a], pb = projectedVerts[b];
+          const alpha = Math.max(0.06, Math.min(0.55, ((pa.depth + pb.depth) * 0.5 - 0.6) * 0.95));
           ctx.strokeStyle = `rgba(${r2}, ${g2}, ${b2}, ${alpha})`;
-          ctx.beginPath();
-          ctx.moveTo(pa.x, pa.y);
-          ctx.lineTo(pb.x, pb.y);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
         }
       }
 
-      // 5) 1,350개 3D 홀로그램 파티클 (깊이 투영)
       const wobbleAmp = 0.06 + engine3D.audioEnergy * 0.22;
       for (let i = 0; i < engine3D.particles.length; i++) {
         const p = engine3D.particles[i];
-        const wave = Math.sin(engine3D.time * 3.8 + p.phase + p.by * 4.5) * wobbleAmp;
-        const rad = p.r + wave;
+        const rad = p.r + Math.sin(engine3D.time * 3.8 + p.phase + p.by * 4.5) * wobbleAmp;
         const [rx, ry, rz] = rotatePoint(p.bx * rad, p.by * rad, p.bz * rad, engine3D.rotX, engine3D.rotY);
         const proj = project3D(rx, ry, rz, baseScale, cx, cy);
         if (proj.depth <= 0.2) continue;
-
         const alpha = Math.max(0.08, Math.min(0.95, (proj.depth - 0.55) * 1.45));
         const sz = Math.max(0.7, p.size * proj.depth * (p.bright ? 1.15 : 0.9));
-
-        ctx.fillStyle = p.bright
-          ? `rgba(255, 255, 255, ${alpha * 0.9})`
-          : `rgba(${r2}, ${g2}, ${b2}, ${alpha * 0.85})`;
+        ctx.fillStyle = p.bright ? `rgba(255, 255, 255, ${alpha * 0.9})` : `rgba(${r2}, ${g2}, ${b2}, ${alpha * 0.85})`;
         ctx.fillRect(proj.x - sz * 0.5, proj.y - sz * 0.5, sz, sz);
       }
 
-      // 6) 중앙 아크 코어 핵 (Nucleus)
       const coreR = baseScale * (0.34 + engine3D.audioEnergy * 0.09);
       const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
       coreGrad.addColorStop(0, `rgba(255, 255, 255, 0.92)`);
@@ -1118,63 +878,41 @@
       coreGrad.addColorStop(0.78, `rgba(${r1}, ${g1}, ${b1}, 0.22)`);
       coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = coreGrad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, coreR, 0, Math.PI * 2); ctx.fill();
 
-      // 7) 360° 오디오 반응형 스펙트럼 링
-      const specBars = 48;
-      const specBaseR = baseScale * 1.08;
+      const specBars = 48, specBaseR = baseScale * 1.08;
       ctx.lineWidth = 2;
       for (let i = 0; i < specBars; i++) {
         const ang = (i / specBars) * Math.PI * 2 - engine3D.time * 0.4;
         const barH = (0.04 + Math.abs(Math.sin(engine3D.time * 7 + i * 0.65)) * 0.22 * engine3D.audioEnergy) * baseScale;
-        const x0 = cx + Math.cos(ang) * specBaseR;
-        const y0 = cy + Math.sin(ang) * specBaseR;
-        const x1 = cx + Math.cos(ang) * (specBaseR + barH);
-        const y1 = cy + Math.sin(ang) * (specBaseR + barH);
         ctx.strokeStyle = `rgba(${r2}, ${g2}, ${b2}, ${0.28 + engine3D.audioEnergy * 0.5})`;
         ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.lineTo(x1, y1);
+        ctx.moveTo(cx + Math.cos(ang) * specBaseR, cy + Math.sin(ang) * specBaseR);
+        ctx.lineTo(cx + Math.cos(ang) * (specBaseR + barH), cy + Math.sin(ang) * (specBaseR + barH));
         ctx.stroke();
       }
 
-      // 8) 3D 에너지 충격파(Shockwaves)
       for (let i = engine3D.shockwaves.length - 1; i >= 0; i--) {
         const sw = engine3D.shockwaves[i];
-        sw.r += sw.speed;
-        sw.alpha *= 0.94;
-        if (sw.alpha < 0.02) {
-          engine3D.shockwaves.splice(i, 1);
-          continue;
-        }
+        sw.r += sw.speed; sw.alpha *= 0.94;
+        if (sw.alpha < 0.02) { engine3D.shockwaves.splice(i, 1); continue; }
         ctx.strokeStyle = `rgba(${r2}, ${g2}, ${b2}, ${sw.alpha})`;
         ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, baseScale * sw.r, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, baseScale * sw.r, 0, Math.PI * 2); ctx.stroke();
       }
-
       ctx.restore();
     }
 
-    // 3D 마우스/터치 오빗 & 줌 이벤트
     const canvasStage = document.getElementById('canvasStage');
     canvasStage.addEventListener('pointerdown', (e) => {
-      engine3D.isDragging = true;
-      engine3D.lastX = e.clientX;
-      engine3D.lastY = e.clientY;
+      engine3D.isDragging = true; engine3D.lastX = e.clientX; engine3D.lastY = e.clientY;
       canvasStage.setPointerCapture(e.pointerId);
     });
     canvasStage.addEventListener('pointermove', (e) => {
       if (!engine3D.isDragging) return;
-      const dx = e.clientX - engine3D.lastX;
-      const dy = e.clientY - engine3D.lastY;
-      engine3D.lastX = e.clientX;
-      engine3D.lastY = e.clientY;
-      engine3D.velY = dx * 0.008;
-      engine3D.velX = dy * 0.008;
+      const dx = e.clientX - engine3D.lastX, dy = e.clientY - engine3D.lastY;
+      engine3D.lastX = e.clientX; engine3D.lastY = e.clientY;
+      engine3D.velY = dx * 0.008; engine3D.velX = dy * 0.008;
       engine3D.rotY += engine3D.velY;
       engine3D.rotX = Math.max(-1.15, Math.min(1.15, engine3D.rotX + engine3D.velX));
     });
@@ -1187,175 +925,318 @@
     canvasStage.addEventListener('dblclick', () => startVoiceRecognition());
 
     document.getElementById('toggleMeshBtn').onclick = (e) => {
-      engine3D.showMesh = !engine3D.showMesh;
-      e.currentTarget.classList.toggle('toggle-on', engine3D.showMesh);
+      engine3D.showMesh = !engine3D.showMesh; e.currentTarget.classList.toggle('toggle-on', engine3D.showMesh);
     };
     document.getElementById('toggleGridBtn').onclick = (e) => {
-      engine3D.showGrid = !engine3D.showGrid;
-      e.currentTarget.classList.toggle('toggle-on', engine3D.showGrid);
+      engine3D.showGrid = !engine3D.showGrid; e.currentTarget.classList.toggle('toggle-on', engine3D.showGrid);
     };
     document.getElementById('resetCamBtn').onclick = () => {
-      engine3D.rotX = 0.28;
-      engine3D.rotY = 0;
-      engine3D.velX = 0;
-      engine3D.velY = 0;
-      engine3D.zoom = 1.0;
+      engine3D.rotX = 0.28; engine3D.rotY = 0; engine3D.velX = 0; engine3D.velY = 0; engine3D.zoom = 1.0;
       triggerShockwave(0.8);
     };
 
-    init3DGeometry();
-    resize3DCanvas();
+    init3DGeometry(); resize3DCanvas();
     window.addEventListener('resize', resize3DCanvas);
     requestAnimationFrame(render3DFrame);
 
     // =========================================================================
-    // 2. JARVIS COMMAND CENTER, VOICE, TTS & AIRLOCK LOGIC
+    // 2. CONFIG, STATE & GEMINI × CLAUDE COLLABORATION ENGINE
     // =========================================================================
-    const DEFAULT_TTS_CONFIG = {
-      provider: 'browser',
+    const DEFAULT_CONFIG = {
+      aiMode: 'simulation', // 'simulation' | 'backend' | 'direct'
+      backendUrl: 'http://localhost:8787',
+      geminiApiKey: '',
+      geminiModel: 'gemini-2.5-flash',
+      claudeApiKey: '',
+      claudeModel: 'claude-sonnet-4-20250514',
       browserVoiceName: 'Google 한국의',
       rate: 1.02,
       pitch: 1.0,
-      muted: false,
-      elevenLabsApiKey: '',
-      elevenLabsVoiceId: ''
+      muted: false
     };
-    const TTS_CONFIG = {
-      ...DEFAULT_TTS_CONFIG,
-      ...JSON.parse(localStorage.getItem('jarvis_tts_config') || '{}')
+    const APP_CONFIG = {
+      ...DEFAULT_CONFIG,
+      ...JSON.parse(localStorage.getItem('jarvis_dual_config') || '{}')
     };
 
-    let rootDirHandle = null;
-    let inboxHandle = null;
-    let outboxHandle = null;
-    let archiveHandle = null;
+    let rootDirHandle = null, inboxHandle = null, outboxHandle = null, archiveHandle = null;
     let pollTimer = null;
     const seenOutboxFiles = new Set();
     const pendingCards = [];
     let archiveItems = JSON.parse(localStorage.getItem('jarvis_archive_items') || '[]');
     let logCounter = 0;
+    let collabMsgCount = 0;
+    let isCollabRunning = false;
 
-    let isListening = false;
-    let activeRecognition = null;
-    let latestTranscript = '';
-
+    let isListening = false, activeRecognition = null, latestTranscript = '';
     const logBox = document.getElementById('logBox');
     const subtitleEl = document.getElementById('jarvisSubtitle');
+    const collabFeed = document.getElementById('collabFeed');
 
     function nowTimestamp() {
-      const d = new Date();
-      const pad = n => String(n).padStart(2, '0');
+      const d = new Date(), pad = n => String(n).padStart(2, '0');
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     }
+    setInterval(() => { document.getElementById('hudClock').textContent = new Date().toTimeString().slice(0, 8); }, 1000);
+    document.getElementById('hudClock').textContent = new Date().toTimeString().slice(0, 8);
 
-    function updateClock() {
-      document.getElementById('hudClock').textContent = new Date().toTimeString().slice(0, 8);
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
-    setInterval(updateClock, 1000);
-    updateClock();
 
     function addLog(msg, type = 'info') {
       logCounter++;
       document.getElementById('logCount').textContent = logCounter;
-      const time = new Date().toTimeString().slice(0, 8);
       const line = document.createElement('div');
       line.className = `log-entry ${type}`;
-      line.textContent = `[${time}] ${msg}`;
+      line.textContent = `[${new Date().toTimeString().slice(0, 8)}] ${msg}`;
       logBox.prepend(line);
+    }
+
+    function highlightAgent(agent) {
+      document.getElementById('pillGemini').classList.toggle('active-speaker', agent === 'gemini');
+      document.getElementById('pillClaude').classList.toggle('active-speaker', agent === 'claude');
     }
 
     function setCoreState(state) {
       document.body.dataset.state = state;
       engine3D.state = state;
-      triggerShockwave(state === 'working' || state === 'speaking' ? 1.1 : 0.7);
+      triggerShockwave(state === 'working' || state === 'speaking' || state === 'gemini' || state === 'claude' ? 1.1 : 0.7);
       const labels = {
         idle: 'IDLE · STANDBY',
         thinking: 'THINKING · LISTENING',
         working: 'WORKING · EXECUTING',
-        speaking: 'SPEAKING · RESPONSE'
+        speaking: 'SPEAKING · RESPONSE',
+        gemini: 'GEMINI · ARCHITECTING',
+        claude: 'CLAUDE · IMPLEMENTING'
       };
       document.getElementById('stateLabel').textContent = labels[state] || state.toUpperCase();
+      highlightAgent(state === 'gemini' || state === 'claude' ? state : null);
     }
 
-    async function speakText(text) {
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.panel-view').forEach(v => v.classList.toggle('active', v.id === `tab-${tabName}`));
+    }
+
+    function syncAiModeBadge() {
+      const map = {
+        simulation: 'AI: SIMULATION',
+        backend: 'AI: BACKEND SERVER',
+        direct: 'AI: DIRECT API'
+      };
+      document.getElementById('aiModeTelemetry').textContent = map[APP_CONFIG.aiMode] || 'AI: SIMULATION';
+    }
+    syncAiModeBadge();
+
+    function appendCollabMessage(agent, roundLabel, text) {
+      if (collabMsgCount === 0) collabFeed.innerHTML = '';
+      collabMsgCount++;
+      document.getElementById('collabCount').textContent = collabMsgCount;
+
+      const bubble = document.createElement('div');
+      bubble.className = `msg-bubble ${agent}`;
+      const label = agent === 'gemini' ? '🔵 Gemini (설계·검증)' : agent === 'claude' ? '🟠 Claude (구현·리뷰)' : '✅ JARVIS 합의 완료';
+      bubble.innerHTML = `
+        <div class="msg-head">
+          <span class="agent-name ${agent}">${label}</span>
+          <span class="round-tag">${escapeHtml(roundLabel)}</span>
+        </div>
+        <div class="msg-body">${escapeHtml(text)}</div>
+      `;
+      collabFeed.appendChild(bubble);
+      collabFeed.scrollTop = collabFeed.scrollHeight;
+    }
+
+    function speakText(text) {
       if (!text) return;
       subtitleEl.textContent = text;
       addLog(`자비스: ${text}`, 'jarvis');
-
-      if (TTS_CONFIG.muted) {
-        setCoreState('speaking');
-        setTimeout(() => setCoreState('idle'), Math.min(3200, Math.max(1200, text.length * 45)));
-        return;
-      }
-
-      if (TTS_CONFIG.provider === 'elevenlabs' && TTS_CONFIG.elevenLabsApiKey && TTS_CONFIG.elevenLabsVoiceId) {
-        try {
-          setCoreState('speaking');
-          const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${TTS_CONFIG.elevenLabsVoiceId}`, {
-            method: 'POST',
-            headers: {
-              'xi-api-key': TTS_CONFIG.elevenLabsApiKey,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2' })
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const blob = await res.blob();
-          const audio = new Audio(URL.createObjectURL(blob));
-          audio.onended = () => setCoreState('idle');
-          audio.onerror = () => setCoreState('idle');
-          await audio.play();
-          return;
-        } catch (err) {
-          addLog(`ElevenLabs TTS 오류 (브라우저 TTS로 전환): ${err.message}`, 'error');
-        }
-      }
-
-      if (!('speechSynthesis' in window)) {
-        setCoreState('idle');
-        return;
-      }
+      if (APP_CONFIG.muted || !('speechSynthesis' in window)) return;
 
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'ko-KR';
-      utter.rate = Number(TTS_CONFIG.rate) || 1.02;
-      utter.pitch = Number(TTS_CONFIG.pitch) || 1.0;
-
+      utter.rate = Number(APP_CONFIG.rate) || 1.02;
+      utter.pitch = Number(APP_CONFIG.pitch) || 1.0;
       const voices = window.speechSynthesis.getVoices();
       const preferred =
-        voices.find(v => v.name === TTS_CONFIG.browserVoiceName) ||
-        voices.find(v => v.name.includes(TTS_CONFIG.browserVoiceName)) ||
+        voices.find(v => v.name === APP_CONFIG.browserVoiceName) ||
+        voices.find(v => v.name.includes(APP_CONFIG.browserVoiceName)) ||
         voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
       if (preferred) utter.voice = preferred;
-
-      let ended = false;
-      const finish = () => {
-        if (ended) return;
-        ended = true;
-        setCoreState('idle');
-      };
-      utter.onstart = () => setCoreState('speaking');
-      utter.onend = finish;
-      utter.onerror = finish;
       window.speechSynthesis.speak(utter);
-      setTimeout(finish, Math.max(4000, text.length * 140));
     }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    // 실제 Gemini REST API 호출 (브라우저 직접 모드)
+    async function callGeminiDirect(systemPrompt, userPrompt) {
+      if (!APP_CONFIG.geminiApiKey) throw new Error('Gemini API 키가 설정되지 않았습니다.');
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(APP_CONFIG.geminiModel)}:generateContent?key=${encodeURIComponent(APP_CONFIG.geminiApiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }]
+        })
+      });
+      if (!res.ok) throw new Error(`Gemini API HTTP ${res.status}`);
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '(응답 없음)';
     }
 
+    // 실제 Claude REST API 호출 (브라우저 직접 모드)
+    async function callClaudeDirect(systemPrompt, userPrompt) {
+      if (!APP_CONFIG.claudeApiKey) throw new Error('Claude API 키가 설정되지 않았습니다.');
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': APP_CONFIG.claudeApiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: APP_CONFIG.claudeModel,
+          max_tokens: 1024,
+          system: systemPrompt,
+          messages: [{ role: 'user', content: userPrompt }]
+        })
+      });
+      if (!res.ok) throw new Error(`Claude API HTTP ${res.status}`);
+      const data = await res.json();
+      return data?.content?.[0]?.text || '(응답 없음)';
+    }
+
+    // 백엔드 협업 서버 호출 (collab_server.py / Cloud Run)
+    async function callBackendTurn(agent, round, goal, transcript) {
+      const base = (APP_CONFIG.backendUrl || 'http://localhost:8787').replace(/\/$/, '');
+      const res = await fetch(`${base}/api/collab/turn`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ agent, round, goal, transcript })
+      });
+      if (!res.ok) throw new Error(`Backend HTTP ${res.status}`);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      return data;
+    }
+
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    function buildSimulatedRound(agent, round, goal) {
+      if (round === 1) {
+        return `[설계 제안]\n목표: "${goal}"\n1. 핵심 구조: 모듈 단위로 책임을 분리하고 기존 UI/로직과 충돌하지 않도록 독립 컴포넌트화\n2. 수정 대상 파일: index.html (UI/상태), app_module.js (핵심 로직)\n3. 체크포인트: 모바일 반응형과 예외 처리(빈 입력/네트워크 오류) 우선 확보\n→ Claude, 이 설계의 엣지 케이스와 구체적 코드 초안을 부탁해.`;
+      }
+      if (round === 2) {
+        return `[비평 및 구현 초안]\nGemini의 모듈 분리 방향에 동의해. 다만 상태 동기화 시 경쟁 조건(race condition)과 XSS 이스케이프를 반드시 넣어야 해.\n\n[제안 코드 패치]\n+ // 안전한 상태 업데이트 및 검증 헬퍼\n+ function applyFeatureSafely(input) {\n+   const safe = String(input || '').trim();\n+   if (!safe) return { ok: false, reason: 'EMPTY_INPUT' };\n+   return { ok: true, payload: safe, updatedAt: new Date().toISOString() };\n+ }\n→ Gemini, 보안/규칙 관점에서 교차 검증 부탁해.`;
+      }
+      if (round === 3) {
+        return `[교차 검증 완료]\nClaude의 경쟁 조건 방지와 입력 검증이 깔끔해. 여기에 house_rules.md 기준 2가지만 보완하자:\n1. 사용자 승인(Airlock) 전에는 실제 파일/외부 전송을 보류할 것\n2. 에러 발생 시 사용자에게 명확한 복구 안내 메시지 표시\n이 2가지를 반영하면 최종 합의 완료!`;
+      }
+      return `[최종 합의 완료 · Airlock 패키징]\nGemini와 4라운드 교차 검토를 마쳤어.\n- 설계(Gemini) + 구현·방어 코드(Claude) + 규칙 검증(Gemini) 통합 완료\n- 변경 패치(Diff)를 Airlock 승인 대기함으로 전송했어. 사용자가 "승인해"라고 하면 즉시 반영할 수 있어.`;
+    }
+
+    // ★ Gemini × Claude 4라운드 실시간 교차 협업 실행
+    async function runGeminiClaudeCollab(goalText) {
+      const goal = (goalText || '').trim();
+      if (!goal || isCollabRunning) return;
+
+      isCollabRunning = true;
+      document.getElementById('collabRunBtn').disabled = true;
+      switchTab('collab');
+      const statusEl = document.getElementById('collabStatusText');
+      addLog(`[협업 시작] Gemini × Claude: ${goal}`, 'success');
+      speakText('제미나이와 클로드의 공동 프로젝트 협업을 시작합니다.');
+
+      const transcript = [];
+      let finalPatchText = '';
+
+      const rounds = [
+        { round: 1, agent: 'gemini', label: 'ROUND 1 · 설계/분석', sys: '당신은 Google Gemini 아키텍트입니다. 사용자의 프로젝트 목표를 분석하고 간결하게 설계안과 수정 파일을 한국어로 제안하세요.' },
+        { round: 2, agent: 'claude', label: 'ROUND 2 · 비평/코드 구현', sys: '당신은 Anthropic Claude 시니어 엔지니어입니다. Gemini의 설계를 검토·비평하고 핵심 코드/패치 초안을 한국어로 작성하세요.' },
+        { round: 3, agent: 'gemini', label: 'ROUND 3 · 교차 검증', sys: '당신은 Google Gemini 검증자입니다. Claude의 코드 초안에서 누락된 엣지 케이스, 보안, 규칙 준수 여부를 짚고 최종 보완점을 한국어로 합의하세요.' },
+        { round: 4, agent: 'claude', label: 'ROUND 4 · 최종 합의/패치', sys: '당신은 Anthropic Claude 리드입니다. Gemini와의 토론 내용을 종합해 최종 적용 요약과 코드 변경(Diff)을 한국어로 정리하세요.' }
+      ];
+
+      try {
+        for (const step of rounds) {
+          setCoreState(step.agent);
+          statusEl.textContent = step.agent === 'gemini'
+            ? `🔵 Gemini 생각 중... (${step.label})`
+            : `🟠 Claude 응답 생성 중... (${step.label})`;
+          subtitleEl.textContent = statusEl.textContent;
+
+          let reply = '';
+          const contextText = transcript.map(t => `[${t.agent.toUpperCase()} - R${t.round}]\n${t.text}`).join('\n\n');
+          const prompt = `프로젝트 목표: ${goal}\n\n지금까지의 교차 토론 기록:\n${contextText || '(첫 발언)'}`;
+
+          if (APP_CONFIG.aiMode === 'backend') {
+            try {
+              const res = await callBackendTurn(step.agent, step.round, goal, transcript);
+              reply = res.text || '(빈 응답)';
+              if (res.patch) finalPatchText = res.patch;
+            } catch (err) {
+              addLog(`백엔드 호출 실패 (시뮬레이션으로 전환): ${err.message}`, 'error');
+              await sleep(900);
+              reply = `[백엔드 연결 실패로 시뮬레이션 대체: ${err.message}]\n` + buildSimulatedRound(step.agent, step.round, goal);
+            }
+          } else if (APP_CONFIG.aiMode === 'direct') {
+            try {
+              reply = step.agent === 'gemini'
+                ? await callGeminiDirect(step.sys, prompt)
+                : await callClaudeDirect(step.sys, prompt);
+            } catch (err) {
+              addLog(`${step.agent} API 오류 (시뮬레이션 대체): ${err.message}`, 'error');
+              await sleep(900);
+              reply = `[${step.agent.toUpperCase()} API 오류로 시뮬레이션 대체: ${err.message}]\n` + buildSimulatedRound(step.agent, step.round, goal);
+            }
+          } else {
+            await sleep(1100);
+            reply = buildSimulatedRound(step.agent, step.round, goal);
+          }
+
+          transcript.push({ agent: step.agent, round: step.round, text: reply });
+          appendCollabMessage(step.agent, step.label, reply);
+          triggerShockwave(0.95);
+        }
+
+        // 최종 합의 결과를 Airlock 승인 대기함으로 격리 전송
+        setCoreState('working');
+        const id = `collab_${Date.now()}`;
+        const agreedDetails = finalPatchText || transcript.map(t => `=== ${t.agent.toUpperCase()} (R${t.round}) ===\n${t.text}`).join('\n\n');
+        const airlockPayload = {
+          id,
+          category: 'Gemini × Claude 합동 패치',
+          title: `[공동 합의] ${goal.slice(0, 22)}`,
+          summary: `Gemini(설계·검증)와 Claude(구현·리뷰)가 4라운드 교차 토론을 마치고 최종 수정 패치를 Airlock에 올렸습니다. "승인해"로 확정하세요.`,
+          details: agreedDetails,
+          patch_file: `collab_plan_${id}.md`,
+          created_at: nowTimestamp()
+        };
+
+        appendCollabMessage('system', 'AIRLOCK READY', '최종 합의 패치가 [승인 대기] 탭으로 전송되었습니다. 검토 후 승인하면 아카이브 및 프로젝트 폴더에 반영됩니다.');
+        renderAirlockCard(airlockPayload, `result_${id}.json`, !outboxHandle);
+
+        statusEl.textContent = '✅ 합의 완료 · Airlock 승인 대기 중';
+        speakText('제미나이와 클로드의 교차 토론이 완료되어 최종 패치를 에어락에 올렸습니다. 승인해라고 말씀해 주세요.');
+      } finally {
+        isCollabRunning = false;
+        document.getElementById('collabRunBtn').disabled = false;
+        setTimeout(() => { if (!isCollabRunning) setCoreState('idle'); }, 1800);
+      }
+    }
+
+    // =========================================================================
+    // 3. AIRLOCK, ARCHIVE & FOLDER LINKING
+    // =========================================================================
     function updateCounts() {
       document.getElementById('pendingCount').textContent = pendingCards.length;
       document.getElementById('archiveCount').textContent = archiveItems.length;
-      document.getElementById('queueTelemetry').textContent = `AIRLOCK: ${pendingCards.length} PENDING`;
       document.getElementById('approveAllBtn').style.display = pendingCards.length > 1 ? 'inline-flex' : 'none';
-
       if (pendingCards.length === 0) {
         document.getElementById('airlockList').innerHTML =
-          '<div class="empty-state">대기 중인 결과가 없습니다.<br />미션 버튼을 누르거나 명령을 입력해 보세요.<br /><strong>모든 결과는 승인 전 Airlock에 격리됩니다.</strong></div>';
+          '<div class="empty-state">대기 중인 패치/결과가 없습니다.<br /><strong>모든 변경은 승인 전 Airlock에 격리됩니다.</strong></div>';
       }
     }
 
@@ -1385,12 +1266,7 @@
       const list = document.getElementById('airlockList');
       if (pendingCards.length === 0) list.innerHTML = '';
 
-      const detailsText = data.details || [
-        `• 요청 ID: ${data.id || fileName}`,
-        `• 분류: ${data.category || '일반 작업'}`,
-        `• 상태: Airlock 최종 승인 대기`
-      ].join('\n');
-
+      const detailsText = data.details || `• 요청 ID: ${data.id || fileName}\n• 분류: ${data.category || '일반 작업'}`;
       const card = document.createElement('div');
       card.className = 'airlock-card';
       card.innerHTML = `
@@ -1398,13 +1274,13 @@
           <h3>${escapeHtml(data.title || fileName)}</h3>
           <span class="status-pill pending">승인 대기</span>
         </div>
-        <div class="card-meta">${isVirtual ? '가상 시뮬레이션' : escapeHtml(fileName)} · ${escapeHtml(data.created_at || nowTimestamp())}</div>
-        <p class="card-summary">${escapeHtml(data.summary || '결과가 준비되었습니다. 승인을 기다리고 있습니다.')}</p>
+        <div class="card-meta">${isVirtual ? '가상/협업 생성' : escapeHtml(fileName)} · ${escapeHtml(data.created_at || nowTimestamp())}</div>
+        <p class="card-summary">${escapeHtml(data.summary || '결과가 준비되었습니다.')}</p>
         <div class="card-details">${escapeHtml(detailsText)}</div>
         <div class="card-actions">
-          <button class="btn-approve">✓ 승인 (Approve)</button>
+          <button class="btn-approve">✓ 승인 및 적용</button>
           <button class="btn-reject">✕ 반려</button>
-          <button class="btn-detail">상세</button>
+          <button class="btn-detail">패치/상세 보기</button>
         </div>
       `;
 
@@ -1413,7 +1289,7 @@
       card.querySelector('.btn-detail').onclick = (e) => {
         const box = card.querySelector('.card-details');
         box.classList.toggle('open');
-        e.target.textContent = box.classList.contains('open') ? '접기' : '상세';
+        e.target.textContent = box.classList.contains('open') ? '접기' : '패치/상세 보기';
       };
 
       list.prepend(card);
@@ -1425,41 +1301,43 @@
     async function resolveAirlockItem(fileName, data, decision = 'approved', isVirtual = false, silent = false) {
       const processedAt = nowTimestamp();
 
-      if (!isVirtual && outboxHandle && archiveHandle) {
+      // 로컬 폴더 연결 시 archive에 저장 (+ 합의 패치 문서 저장)
+      if (archiveHandle) {
         try {
-          const srcHandle = await outboxHandle.getFileHandle(fileName);
-          const raw = await (await srcHandle.getFile()).text();
-          let outText = raw;
-          try {
-            const json = JSON.parse(raw);
-            json.status = decision;
-            json[`${decision}_at`] = processedAt;
-            outText = JSON.stringify(json, null, 2);
-          } catch {}
-          const destName = decision === 'rejected' ? `rejected_${fileName}` : fileName;
-          const destHandle = await archiveHandle.getFileHandle(destName, { create: true });
-          const w = await destHandle.createWritable();
-          await w.write(outText);
-          await w.close();
-          await outboxHandle.removeEntry(fileName);
+          if (!isVirtual && outboxHandle) {
+            const srcHandle = await outboxHandle.getFileHandle(fileName);
+            const raw = await (await srcHandle.getFile()).text();
+            let outText = raw;
+            try {
+              const json = JSON.parse(raw);
+              json.status = decision;
+              json[`${decision}_at`] = processedAt;
+              outText = JSON.stringify(json, null, 2);
+            } catch {}
+            const destName = decision === 'rejected' ? `rejected_${fileName}` : fileName;
+            const destHandle = await archiveHandle.getFileHandle(destName, { create: true });
+            const w = await destHandle.createWritable();
+            await w.write(outText);
+            await w.close();
+            await outboxHandle.removeEntry(fileName);
+          } else if (decision === 'approved' && data?.patch_file) {
+            const destHandle = await archiveHandle.getFileHandle(data.patch_file, { create: true });
+            const w = await destHandle.createWritable();
+            await w.write(`# ${data.title}\n\n${data.details || data.summary}\n`);
+            await w.close();
+            addLog(`프로젝트 폴더 archive/${data.patch_file} 저장 완료`, 'success');
+          }
         } catch (err) {
-          addLog(`archive 이동 오류: ${err.message}`, 'error');
-          return;
+          addLog(`archive 저장 오류: ${err.message}`, 'error');
         }
       }
 
       const idx = pendingCards.findIndex(item => item.name === fileName);
-      if (idx !== -1) {
-        pendingCards[idx].el.remove();
-        pendingCards.splice(idx, 1);
-      }
+      if (idx !== -1) { pendingCards[idx].el.remove(); pendingCards.splice(idx, 1); }
 
       archiveItems.unshift({
-        fileName,
-        title: data?.title || fileName,
-        summary: data?.summary || '',
-        status: decision,
-        processed_at: processedAt
+        fileName, title: data?.title || fileName, summary: data?.summary || '',
+        status: decision, processed_at: processedAt
       });
       archiveItems = archiveItems.slice(0, 50);
       localStorage.setItem('jarvis_archive_items', JSON.stringify(archiveItems));
@@ -1476,96 +1354,11 @@
     }
 
     function isApproveCommand(t) { return ['승인해', '승인해줘', '승인할게', '승인', '좋아승인', '확정해'].some(k => t.replace(/\s+/g, '').toLowerCase().includes(k)); }
-    function isApproveAllCommand(t) { return ['모두승인', '전체승인', '다승인'].some(k => t.replace(/\s+/g, '').toLowerCase().includes(k)); }
     function isRejectCommand(t) { return ['반려해', '반려', '거절해', '취소해'].some(k => t.replace(/\s+/g, '').toLowerCase().includes(k)); }
-    function isStatusCommand(t) { return ['상태보고', '현재상태', '몇건'].some(k => t.replace(/\s+/g, '').toLowerCase().includes(k)); }
 
-    function buildVirtualResult(cleaned) {
-      const id = `sim_${Date.now()}`;
-      const lower = cleaned.toLowerCase();
-
-      if (lower.includes('가입') || lower.includes('테스트')) {
-        return {
-          id, category: 'Job 1 · QA 테스트', title: '고객 시점 회원가입 플로우 점검',
-          summary: '가입 절차 4단계를 시뮬레이션했습니다. 모바일 비밀번호 확인 단계에서 UX 지연 1건을 발견했습니다.',
-          details: '• 테스트 시나리오: 신규 방문자 -> 이메일 입력 -> 인증 -> 완료\n• 발견 이슈: 3단계 입력 오류 시 스크롤 포커스 누락\n• Airlock: 수정 패치 적용 전 최종 승인 대기',
-          created_at: nowTimestamp()
-        };
-      }
-      if (lower.includes('예약') || lower.includes('조율')) {
-        return {
-          id, category: 'Job 2 · 일정 조율', title: '방문 예약 8건 자동 정리',
-          summary: '7건의 예약 초안을 확정 가능 상태로 정리했고, 일정이 겹치는 8번째 요청은 안전하게 보류했습니다.',
-          details: '• 자동 배정: 7건 (시간 충돌 없음)\n• 보류 처리: 8번째 요청 (기존 일정과 30분 중복)\n• Airlock: 발송 전 사용자 최종 확인 대기',
-          created_at: nowTimestamp()
-        };
-      }
-      if (lower.includes('경쟁사') || lower.includes('분석')) {
-        return {
-          id, category: 'Job 3 · 경쟁사 분석', title: '경쟁사 3곳 핵심 공백 분석',
-          summary: '경쟁사 3곳이 모두 다루지 않는 온보딩 속도 및 투명 가격 정책 공백을 포착했습니다.',
-          details: '• 분석 대상: 주요 경쟁사 A, B, C\n• 핵심 발견: 3곳 모두 초기 세팅 지원 및 실시간 미리보기 부재\n• 제안 전략: 1분 무료 체험 랜딩 섹션 추가',
-          created_at: nowTimestamp()
-        };
-      }
-      if (lower.includes('영상') || lower.includes('캠페인')) {
-        return {
-          id, category: 'Job 4 · 영상 캠페인', title: '신규 캠페인 필름 스토리보드 초안',
-          summary: '15초 숏폼 3종과 60초 메인 캠페인 대본·컷 리스트 초안을 완성했습니다.',
-          details: '• 구성: 훅(0~3초) -> 문제 공감 -> 3D 솔루션 데모 -> CTA\n• 산출물: 숏폼 대본 3편 + 썸네일 카피 5안\n• 미기재 항목: 최종 배포 일정',
-          created_at: nowTimestamp()
-        };
-      }
-      if (lower.includes('투어') || lower.includes('사진')) {
-        return {
-          id, category: 'Job 5 · 3D 무빙 투어', title: '사진 6장 기반 3D 무빙 투어',
-          summary: '사진 6장의 공간 시퀀스를 연결한 3D 카메라 패스 및 전환 자막 초안을 준비했습니다.',
-          details: '• 씬 구성: 입구 -> 거실 -> 다이닝 -> 테라스 -> 마스터룸 -> 야경\n• 연출: 패럴랙스 줌인 + 공간 포인트 자막\n• Airlock: 렌더링 내보내기 전 최종 승인 대기',
-          created_at: nowTimestamp()
-        };
-      }
-      if (lower.includes('약속') || lower.includes('잊')) {
-        return {
-          id, category: 'Job 6 · 리마인드 감사', title: '미이행 약속 및 후속 조치 3건 발견',
-          summary: '최근 대화에서 회신을 약속하고 누락된 3건을 찾아 초안 답장을 준비했습니다.',
-          details: '1. 제안서 PDF 공유 건 (3일 경과)\n2. 미팅 일정 회신 건 (2일 경과)\n3. 견적 수정본 전달 건 (1일 경과)\n• Airlock: 발송 전 모두 격리 보관 중',
-          created_at: nowTimestamp()
-        };
-      }
-      if (lower.includes('툴') || lower.includes('제작')) {
-        return {
-          id, category: 'Job 7 · 미니 툴 빌드', title: '맞춤형 업무 자동화 미니 툴 초안',
-          summary: '요청하신 단일 페이지 계산·정리 도구의 프로토타입과 테스트 결과를 준비했습니다.',
-          details: '• 구성: 입력 폼 + 실시간 자동 계산 + CSV 내보내기\n• 검증: 기본 엣지 케이스 5종 통과\n• Airlock: 배포 승인 대기 중',
-          created_at: nowTimestamp()
-        };
-      }
-
-      return {
-        id, category: '일반 명령', title: cleaned.slice(0, 22),
-        summary: `'${cleaned}' 작업 초안이 완료되어 Airlock 승인을 기다리고 있습니다. '승인해'라고 말씀하세요.`,
-        details: `• 원문 명령: ${cleaned}\n• 처리 모드: 3D Virtual Command Engine\n• 원칙: Nothing goes out without a yes`,
-        created_at: nowTimestamp()
-      };
-    }
-
-    async function sendCommandToInbox(text) {
+    async function sendSingleCommand(text) {
       const cleaned = (text || '').trim();
       if (!cleaned) return;
-
-      if (isStatusCommand(cleaned)) {
-        const modeText = inboxHandle ? '폴더 연결 모드' : '가상 모드';
-        speakText(`현재 ${modeText}입니다. 승인 대기 중인 작업은 ${pendingCards.length}건, 아카이브 완료는 ${archiveItems.length}건입니다.`);
-        return;
-      }
-      if (pendingCards.length > 0 && isApproveAllCommand(cleaned)) {
-        const count = pendingCards.length;
-        for (const item of [...pendingCards]) {
-          await resolveAirlockItem(item.name, item.data, 'approved', item.isVirtual, true);
-        }
-        speakText(`대기 중이던 ${count}건을 모두 승인하여 아카이브로 이동했습니다.`);
-        return;
-      }
       if (pendingCards.length > 0 && isApproveCommand(cleaned)) {
         const latest = pendingCards[pendingCards.length - 1];
         await resolveAirlockItem(latest.name, latest.data, 'approved', latest.isVirtual);
@@ -1578,48 +1371,43 @@
       }
 
       if (!inboxHandle) {
-        addLog(`명령 접수(가상): ${cleaned}`);
+        addLog(`단독 명령 접수(가상): ${cleaned}`);
         setCoreState('working');
-        speakText('요청을 접수했습니다. 작업을 실행 중입니다.');
+        speakText('요청을 접수했습니다. 잠시 후 에어락으로 결과를 보고하겠습니다.');
         setTimeout(() => {
-          const fake = buildVirtualResult(cleaned);
-          renderAirlockCard(fake, `result_${fake.id}.json`, true);
+          const id = `sim_${Date.now()}`;
+          const fake = {
+            id, category: '단독 작업', title: cleaned.slice(0, 22),
+            summary: `'${cleaned}' 작업 초안이 완료되어 Airlock 승인을 기다리고 있습니다.`,
+            details: `• 원문 명령: ${cleaned}\n• 처리 모드: Virtual Single Agent`,
+            created_at: nowTimestamp()
+          };
+          renderAirlockCard(fake, `result_${id}.json`, true);
+          switchTab('airlock');
           speakText(fake.summary);
-        }, 1800);
+          setCoreState('idle');
+        }, 1400);
         return;
       }
 
       const id = `task_${Date.now()}`;
       const payload = {
-        id,
-        title: cleaned.slice(0, 24),
-        command: cleaned,
-        status: 'pending',
-        constraints: {
-          read_first: 'playbooks/house_rules.md',
-          output_path: `outbox/result_${id}.json`
-        },
+        id, title: cleaned.slice(0, 24), command: cleaned, status: 'pending',
+        constraints: { read_first: 'playbooks/house_rules.md', output_path: `outbox/result_${id}.json` },
         created_at: nowTimestamp()
       };
-
-      try {
-        const fileHandle = await inboxHandle.getFileHandle(`${id}.json`, { create: true });
-        const w = await fileHandle.createWritable();
-        await w.write(JSON.stringify(payload, null, 2));
-        await w.close();
-        addLog(`inbox 저장: ${id}.json`, 'success');
-        setCoreState('working');
-        speakText('요청을 인박스에 저장했습니다. 작업을 시작합니다.');
-      } catch (err) {
-        addLog(`inbox 저장 오류: ${err.message}`, 'error');
-        setCoreState('idle');
-      }
+      const fileHandle = await inboxHandle.getFileHandle(`${id}.json`, { create: true });
+      const w = await fileHandle.createWritable();
+      await w.write(JSON.stringify(payload, null, 2));
+      await w.close();
+      addLog(`inbox 저장: ${id}.json`, 'success');
+      setCoreState('working');
+      speakText('요청을 인박스에 저장했습니다.');
     }
 
     async function connectFolder() {
       if (!('showDirectoryPicker' in window)) {
-        addLog('현재 환경에서는 폴더 직접 연결(File System Access API)이 제한되어 가상 모드로 작동합니다.', 'error');
-        speakText('이 환경에서는 폴더 연결이 제한되어 가상 모드로 작동합니다.');
+        addLog('현재 브라우저 환경에서는 폴더 연결이 제한되어 가상 모드로 작동합니다.', 'error');
         return;
       }
       try {
@@ -1627,39 +1415,22 @@
         inboxHandle = await rootDirHandle.getDirectoryHandle('inbox', { create: true });
         outboxHandle = await rootDirHandle.getDirectoryHandle('outbox', { create: true });
         archiveHandle = await rootDirHandle.getDirectoryHandle('archive', { create: true });
-
-        seenOutboxFiles.clear();
-        for await (const [name, handle] of outboxHandle.entries()) {
-          if (!name.endsWith('.json')) continue;
-          seenOutboxFiles.add(name);
-          try {
-            const data = JSON.parse(await (await handle.getFile()).text());
-            renderAirlockCard(data, name, false);
-          } catch {}
-        }
-
         const badge = document.getElementById('linkStatus');
         badge.classList.add('linked');
-        badge.innerHTML = '<span class="dot"></span> Antigravity Linked';
-        document.getElementById('modeTelemetry').textContent = `MODE: LINKED (${rootDirHandle.name})`;
+        badge.innerHTML = `<span class="dot"></span> Linked: ${escapeHtml(rootDirHandle.name)}`;
         addLog(`작업 폴더 연결 완료: ${rootDirHandle.name}`, 'success');
-        speakText('자비스 작업 폴더가 연결되었습니다. 말씀해 주세요.');
+        speakText('자비스 작업 폴더가 연결되었습니다.');
 
         if (pollTimer) clearInterval(pollTimer);
         pollTimer = setInterval(async () => {
-          try {
-            for await (const [name, handle] of outboxHandle.entries()) {
-              if (!name.endsWith('.json') || seenOutboxFiles.has(name)) continue;
-              const raw = await (await handle.getFile()).text();
-              try {
-                const data = JSON.parse(raw);
-                seenOutboxFiles.add(name);
-                renderAirlockCard(data, name, false);
-                speakText(data.summary || `${data.title || '작업'}이 완료되었습니다.`);
-              } catch {}
-            }
-          } catch (err) {
-            addLog(`outbox 폴링 오류: ${err.message}`, 'error');
+          for await (const [name, handle] of outboxHandle.entries()) {
+            if (!name.endsWith('.json') || seenOutboxFiles.has(name)) continue;
+            try {
+              const data = JSON.parse(await (await handle.getFile()).text());
+              seenOutboxFiles.add(name);
+              renderAirlockCard(data, name, false);
+              speakText(data.summary || `${data.title || '작업'}이 완료되었습니다.`);
+            } catch {}
           }
         }, 3000);
       } catch (err) {
@@ -1667,146 +1438,120 @@
       }
     }
 
-    // 탭 전환
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.panel-view').forEach(v => v.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
-      });
-    });
-
-    // 버튼 이벤트
+    // 이벤트 바인딩
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
     document.getElementById('connectBtn').onclick = connectFolder;
     document.getElementById('simBtn').onclick = () => {
       const sample = {
-        id: `sim_${Date.now()}`,
-        category: '홍보 초안',
-        title: '2027 정기총회 홍보 초안',
+        id: `sim_${Date.now()}`, category: '홍보 초안', title: '2027 정기총회 홍보 초안',
         summary: '메인 포스터와 슬라이드 5장 초안이 준비되었습니다. 시작 시간과 마감일은 미기재 상태입니다.',
-        details: '• 산출물: 포스터 1종, 발표 슬라이드 5장\n• 확인 필요: 행사 시작 시간, 사전 신청 마감일\n• 음성으로 "승인해" 또는 "반려해"를 말씀하세요.',
+        details: '• 산출물: 포스터 1종, 슬라이드 5장\n• 확인 필요: 행사 시작 시간, 마감일',
         created_at: nowTimestamp()
       };
       renderAirlockCard(sample, `result_${sample.id}.json`, true);
+      switchTab('airlock');
       speakText(sample.summary);
     };
 
+    document.getElementById('collabRunBtn').onclick = () => {
+      const input = document.getElementById('commandInput');
+      const val = input.value.trim() || '현재 프로젝트 구조를 개선하고 다크모드와 입력 검증을 추가해줘';
+      input.value = '';
+      runGeminiClaudeCollab(val);
+    };
     document.getElementById('sendBtn').onclick = () => {
       const input = document.getElementById('commandInput');
-      sendCommandToInbox(input.value);
+      sendSingleCommand(input.value);
       input.value = '';
     };
     document.getElementById('commandInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') document.getElementById('sendBtn').click();
+      if (e.key === 'Enter') {
+        const val = e.target.value.trim();
+        if (isApproveCommand(val) || isRejectCommand(val)) document.getElementById('sendBtn').click();
+        else document.getElementById('collabRunBtn').click();
+      }
     });
 
     document.querySelectorAll('.chip').forEach(chip => {
-      chip.addEventListener('click', () => sendCommandToInbox(chip.dataset.cmd));
+      chip.addEventListener('click', () => {
+        if (chip.dataset.collab) runGeminiClaudeCollab(chip.dataset.collab);
+        else if (chip.dataset.cmd) sendSingleCommand(chip.dataset.cmd);
+      });
     });
 
+    document.getElementById('clearCollabBtn').onclick = () => {
+      collabMsgCount = 0;
+      document.getElementById('collabCount').textContent = '0';
+      collabFeed.innerHTML = '<div class="empty-state">협업 대화가 초기화되었습니다. 새 목표를 입력해 보세요.</div>';
+      document.getElementById('collabStatusText').textContent = '🔵 Gemini ↔ 🟠 Claude 대기 중';
+    };
     document.getElementById('approveAllBtn').onclick = async () => {
       const count = pendingCards.length;
-      for (const item of [...pendingCards]) {
-        await resolveAirlockItem(item.name, item.data, 'approved', item.isVirtual, true);
-      }
-      speakText(`${count}건을 모두 승인하여 아카이브로 이동했습니다.`);
+      for (const item of [...pendingCards]) await resolveAirlockItem(item.name, item.data, 'approved', item.isVirtual, true);
+      speakText(`${count}건을 모두 승인했습니다.`);
     };
-
     document.getElementById('clearArchiveBtn').onclick = () => {
-      archiveItems = [];
-      localStorage.removeItem('jarvis_archive_items');
-      renderArchiveList();
-      updateCounts();
-      addLog('아카이브 기록을 비웠습니다.');
+      archiveItems = []; localStorage.removeItem('jarvis_archive_items'); renderArchiveList(); updateCounts();
     };
-
     document.getElementById('clearLogsBtn').onclick = () => {
-      logBox.innerHTML = '';
-      logCounter = 0;
-      document.getElementById('logCount').textContent = '0';
+      logBox.innerHTML = ''; logCounter = 0; document.getElementById('logCount').textContent = '0';
     };
 
-    // 음소거
     const muteBtn = document.getElementById('muteBtn');
-    function syncMuteBtn() {
-      muteBtn.textContent = TTS_CONFIG.muted ? '🔇' : '🔊';
-      muteBtn.title = TTS_CONFIG.muted ? '음소거됨 (클릭해 켜기)' : '음성 출력 켜짐 (클릭해 끄기)';
-    }
+    function syncMuteBtn() { muteBtn.textContent = APP_CONFIG.muted ? '🔇' : '🔊'; }
     syncMuteBtn();
     muteBtn.onclick = () => {
-      TTS_CONFIG.muted = !TTS_CONFIG.muted;
-      localStorage.setItem('jarvis_tts_config', JSON.stringify(TTS_CONFIG));
+      APP_CONFIG.muted = !APP_CONFIG.muted;
+      localStorage.setItem('jarvis_dual_config', JSON.stringify(APP_CONFIG));
       syncMuteBtn();
-      if (TTS_CONFIG.muted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (APP_CONFIG.muted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
     };
 
-    // 동기식 음성 인식
     function startVoiceRecognition() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        addLog('이 브라우저는 SpeechRecognition을 지원하지 않습니다.', 'error');
-        subtitleEl.textContent = '이 브라우저는 음성 인식을 지원하지 않습니다. 아래 입력창을 사용해 주세요.';
-        return;
-      }
-      if (isListening && activeRecognition) {
-        activeRecognition.stop();
-        return;
-      }
-
+      if (!SR) { addLog('이 브라우저는 음성 인식을 지원하지 않습니다.', 'error'); return; }
+      if (isListening && activeRecognition) { activeRecognition.stop(); return; }
       const micBtn = document.getElementById('micBtn');
       const recognition = new SR();
       activeRecognition = recognition;
-      recognition.lang = 'ko-KR';
-      recognition.continuous = false;
-      recognition.interimResults = true;
+      recognition.lang = 'ko-KR'; recognition.continuous = false; recognition.interimResults = true;
       latestTranscript = '';
-
       recognition.onstart = () => {
-        isListening = true;
-        micBtn.classList.add('listening');
-        micBtn.textContent = '⏹ 듣는 중...';
-        setCoreState('thinking');
-        subtitleEl.textContent = '듣고 있습니다. 말씀해 주세요...';
-        addLog('음성 인식 시작...');
+        isListening = true; micBtn.classList.add('listening'); micBtn.textContent = '⏹ 듣는 중...';
+        setCoreState('thinking'); subtitleEl.textContent = '듣고 있습니다. 말씀해 주세요...';
       };
       recognition.onresult = (e) => {
         latestTranscript = Array.from(e.results).map(r => r[0].transcript).join('');
         document.getElementById('commandInput').value = latestTranscript;
-        subtitleEl.textContent = `인식 중: "${latestTranscript}"`;
         engine3D.audioEnergy = 0.95;
       };
       recognition.onerror = (e) => {
-        isListening = false;
-        activeRecognition = null;
-        micBtn.classList.remove('listening');
-        micBtn.textContent = '🎤 말하기';
-        setCoreState('idle');
-        addLog(`음성 인식 오류: ${e.error}`, 'error');
+        isListening = false; activeRecognition = null; micBtn.classList.remove('listening'); micBtn.textContent = '🎤 말하기';
+        setCoreState('idle'); addLog(`음성 인식 오류: ${e.error}`, 'error');
       };
       recognition.onend = () => {
-        isListening = false;
-        activeRecognition = null;
-        micBtn.classList.remove('listening');
-        micBtn.textContent = '🎤 말하기';
+        isListening = false; activeRecognition = null; micBtn.classList.remove('listening'); micBtn.textContent = '🎤 말하기';
         const spoken = latestTranscript.trim();
         document.getElementById('commandInput').value = '';
-        if (spoken) sendCommandToInbox(spoken);
-        else setCoreState('idle');
+        if (!spoken) { setCoreState('idle'); return; }
+        if (isApproveCommand(spoken) || isRejectCommand(spoken)) sendSingleCommand(spoken);
+        else runGeminiClaudeCollab(spoken);
       };
-
       recognition.start();
     }
     document.getElementById('micBtn').addEventListener('click', startVoiceRecognition);
 
     // 설정 모달
     const settingsModal = document.getElementById('settingsModal');
-    const cfgProvider = document.getElementById('cfgProvider');
+    const cfgAiMode = document.getElementById('cfgAiMode');
+    const cfgBackendUrl = document.getElementById('cfgBackendUrl');
+    const cfgGeminiKey = document.getElementById('cfgGeminiKey');
+    const cfgGeminiModel = document.getElementById('cfgGeminiModel');
+    const cfgClaudeKey = document.getElementById('cfgClaudeKey');
+    const cfgClaudeModel = document.getElementById('cfgClaudeModel');
     const cfgVoice = document.getElementById('cfgVoice');
     const cfgRate = document.getElementById('cfgRate');
     const cfgPitch = document.getElementById('cfgPitch');
-    const cfgElevenKey = document.getElementById('cfgElevenKey');
-    const cfgElevenVoice = document.getElementById('cfgElevenVoice');
 
     function populateVoices() {
       if (!('speechSynthesis' in window)) return;
@@ -1816,63 +1561,62 @@
       cfgVoice.innerHTML = '';
       list.forEach(v => {
         const opt = document.createElement('option');
-        opt.value = v.name;
-        opt.textContent = `${v.name} (${v.lang})`;
-        if (v.name === TTS_CONFIG.browserVoiceName || v.name.includes(TTS_CONFIG.browserVoiceName)) opt.selected = true;
+        opt.value = v.name; opt.textContent = `${v.name} (${v.lang})`;
+        if (v.name === APP_CONFIG.browserVoiceName || v.name.includes(APP_CONFIG.browserVoiceName)) opt.selected = true;
         cfgVoice.appendChild(opt);
       });
     }
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = populateVoices;
-      populateVoices();
-    }
+    if ('speechSynthesis' in window) { window.speechSynthesis.onvoiceschanged = populateVoices; populateVoices(); }
 
-    function syncProviderFields() {
-      const isEleven = cfgProvider.value === 'elevenlabs';
-      document.getElementById('elevenLabsGroup').style.display = isEleven ? 'block' : 'none';
-      document.getElementById('browserVoiceGroup').style.display = isEleven ? 'none' : 'block';
+    function syncModalFields() {
+      const m = cfgAiMode.value;
+      document.getElementById('backendConfigGroup').style.display = m === 'backend' ? 'block' : 'none';
+      document.getElementById('directConfigGroup').style.display = m === 'direct' ? 'block' : 'none';
     }
-    cfgProvider.onchange = syncProviderFields;
+    cfgAiMode.onchange = syncModalFields;
     cfgRate.oninput = () => (document.getElementById('rateVal').textContent = Number(cfgRate.value).toFixed(2));
     cfgPitch.oninput = () => (document.getElementById('pitchVal').textContent = Number(cfgPitch.value).toFixed(2));
 
     document.getElementById('settingsBtn').onclick = () => {
       populateVoices();
-      cfgProvider.value = TTS_CONFIG.provider;
-      cfgRate.value = TTS_CONFIG.rate;
-      cfgPitch.value = TTS_CONFIG.pitch;
-      document.getElementById('rateVal').textContent = Number(TTS_CONFIG.rate).toFixed(2);
-      document.getElementById('pitchVal').textContent = Number(TTS_CONFIG.pitch).toFixed(2);
-      cfgElevenKey.value = TTS_CONFIG.elevenLabsApiKey;
-      cfgElevenVoice.value = TTS_CONFIG.elevenLabsVoiceId;
-      syncProviderFields();
+      cfgAiMode.value = APP_CONFIG.aiMode;
+      cfgBackendUrl.value = APP_CONFIG.backendUrl;
+      cfgGeminiKey.value = APP_CONFIG.geminiApiKey;
+      cfgGeminiModel.value = APP_CONFIG.geminiModel;
+      cfgClaudeKey.value = APP_CONFIG.claudeApiKey;
+      cfgClaudeModel.value = APP_CONFIG.claudeModel;
+      cfgRate.value = APP_CONFIG.rate; cfgPitch.value = APP_CONFIG.pitch;
+      document.getElementById('rateVal').textContent = Number(APP_CONFIG.rate).toFixed(2);
+      document.getElementById('pitchVal').textContent = Number(APP_CONFIG.pitch).toFixed(2);
+      syncModalFields();
       settingsModal.classList.add('open');
     };
     document.getElementById('closeSettingsBtn').onclick = () => settingsModal.classList.remove('open');
     settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.remove('open'); });
 
     document.getElementById('saveSettingsBtn').onclick = () => {
-      TTS_CONFIG.provider = cfgProvider.value;
-      if (cfgVoice.value) TTS_CONFIG.browserVoiceName = cfgVoice.value;
-      TTS_CONFIG.rate = parseFloat(cfgRate.value);
-      TTS_CONFIG.pitch = parseFloat(cfgPitch.value);
-      TTS_CONFIG.elevenLabsApiKey = cfgElevenKey.value.trim();
-      TTS_CONFIG.elevenLabsVoiceId = cfgElevenVoice.value.trim();
-      localStorage.setItem('jarvis_tts_config', JSON.stringify(TTS_CONFIG));
+      APP_CONFIG.aiMode = cfgAiMode.value;
+      APP_CONFIG.backendUrl = cfgBackendUrl.value.trim() || 'http://localhost:8787';
+      APP_CONFIG.geminiApiKey = cfgGeminiKey.value.trim();
+      APP_CONFIG.geminiModel = cfgGeminiModel.value.trim() || 'gemini-2.5-flash';
+      APP_CONFIG.claudeApiKey = cfgClaudeKey.value.trim();
+      APP_CONFIG.claudeModel = cfgClaudeModel.value.trim() || 'claude-sonnet-4-20250514';
+      if (cfgVoice.value) APP_CONFIG.browserVoiceName = cfgVoice.value;
+      APP_CONFIG.rate = parseFloat(cfgRate.value);
+      APP_CONFIG.pitch = parseFloat(cfgPitch.value);
+      localStorage.setItem('jarvis_dual_config', JSON.stringify(APP_CONFIG));
+      syncAiModeBadge();
       settingsModal.classList.remove('open');
-      addLog('TTS 설정을 저장했습니다.', 'success');
+      addLog(`설정을 저장했습니다. (모드: ${APP_CONFIG.aiMode})`, 'success');
     };
-
     document.getElementById('testVoiceBtn').onclick = () => {
-      TTS_CONFIG.rate = parseFloat(cfgRate.value);
-      TTS_CONFIG.pitch = parseFloat(cfgPitch.value);
-      if (cfgVoice.value) TTS_CONFIG.browserVoiceName = cfgVoice.value;
-      speakText('안티그래비티 3D 자비스 코어가 정상 작동 중입니다.');
+      APP_CONFIG.rate = parseFloat(cfgRate.value); APP_CONFIG.pitch = parseFloat(cfgPitch.value);
+      speakText('제미나이와 클로드 공동 협업 자비스가 준비되었습니다.');
     };
 
     renderArchiveList();
     updateCounts();
-    addLog('Antigravity JARVIS 3D 홀로그램 엔진 초기화 완료', 'success');
+    addLog('Antigravity JARVIS 3D (Gemini × Claude 협업 엔진) 준비 완료', 'success');
   </script>
 </body>
 </html>
