@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity JARVIS — 3D Holographic Command Center</title>
+  <style>
+    :root {
+      --bg: #03060d;
+      --panel: rgba(10, 16, 32, 0.8);
+      --panel-solid: #0a1020;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --core-c1: #0ea5e9;
+      --core-c2: #38bdf8;
+      --core-glow: rgba(14, 165, 233, 0.45);
+      --danger: #f43f5e;
+      --success: #10b981;
+      --warning: #facc15;
+    }
+
+    body[data-state="idle"] {
+      --core-c1: #0ea5e9;
+      --core-c2: #38bdf8;
+      --core-glow: rgba(14, 165, 233, 0.45);
+    }
+    body[data-state="thinking"] {
+      --core-c1: #8b5cf6;
+      --core-c2: #c084fc;
+      --core-glow: rgba(139, 92, 246, 0.55);
+    }
+    body[data-state="working"] {
+      --core-c1: #10b981;
+      --core-c2: #34d399;
+      --core-glow: rgba(16, 185, 129, 0.55);
+    }
+    body[data-state="speaking"] {
+      --core-c1: #f59e0b;
+      --core-c2: #fde047;
+      --core-glow: rgba(245, 158, 11, 0.62);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+      background:
+        radial-gradient(circle at 38% 36%, rgba(14, 30, 58, 0.72), var(--bg) 68%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* 상단 바 */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 13px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(3, 6, 13, 0.78);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #f8fafc;
+    }
+    .brand span { color: var(--core-c2); transition: color 0.4s ease; }
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--core-c2);
+      letter-spacing: 0.08em;
+    }
+    .hud-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--muted);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+    .badge.linked { color: #a7f3d0; border-color: rgba(16, 185, 129, 0.45); }
+    .badge.linked .dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(24, 34, 54, 0.78);
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 13px;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:hover { border-color: var(--core-c2); background: rgba(30, 41, 59, 0.98); }
+    button:active { transform: scale(0.98); }
+    button.primary {
+      background: linear-gradient(135deg, var(--core-c1), var(--core-c2));
+      color: #020617;
+      border: none;
+      font-weight: 700;
+    }
+    button.primary.listening {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
+    }
+    button.ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+    }
+    button.ghost:hover {
+      color: #f8fafc;
+      background: rgba(30, 41, 59, 0.5);
+    }
+    button.icon-btn { padding: 8px 10px; }
+    button.toggle-on {
+      border-color: var(--core-c2);
+      background: rgba(56, 189, 248, 0.16);
+      color: #f8fafc;
+    }
+
+    /* 메인 영역 */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 410px;
+      gap: 18px;
+      padding: 18px 22px 22px;
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 1020px) {
+      main { grid-template-columns: 1fr; padding: 14px; }
+    }
+
+    /* 중앙 3D 홀로그램 스테이지 */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      min-height: 620px;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 50% 42%, rgba(15, 29, 54, 0.55), rgba(3, 6, 13, 0.82) 72%);
+      padding: 18px 20px 20px;
+      overflow: hidden;
+    }
+
+    .stage-telemetry {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      z-index: 3;
+    }
+    .telemetry-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .telemetry-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(10, 16, 32, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+
+    /* 3D 캔버스 컨테이너 */
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .canvas-stage:active { cursor: grabbing; }
+    #jarvis3dCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .canvas-hint {
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+      font-size: 11px;
+      color: rgba(148, 163, 184, 0.65);
+      pointer-events: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .hud-center {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 3;
+    }
+
+    .state-label {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--core-c2);
+      margin-bottom: 5px;
+      transition: color 0.4s ease;
+    }
+    .jarvis-subtitle {
+      font-size: 13px;
+      color: #cbd5e1;
+      text-align: center;
+      max-width: 580px;
+      min-height: 20px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    /* 입력 컨트롤 */
+    .controls {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .controls input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(10, 16, 32, 0.9);
+      color: #f8fafc;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .controls input:focus { border-color: var(--core-c2); }
+
+    /* Antigravity JARVIS 7대 미션 칩 */
+    .mission-section {
+      width: 100%;
+      max-width: 680px;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+    .chip {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+    }
+    .chip:hover {
+      border-color: var(--core-c2);
+      color: #fff;
+      background: rgba(30, 41, 59, 0.92);
+    }
+
+    .bottom-toolbar {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      align-items: center;
+    }
+    .bottom-toolbar button {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+    .toolbar-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+
+    /* 우측 에어락 & 아카이브 패널 */
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 18px;
+      backdrop-filter: blur(12px);
+      min-height: 620px;
+    }
+
+    .panel-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      flex: 1;
+      font-size: 12px;
+      padding: 8px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: var(--border);
+      color: #f8fafc;
+    }
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+    .tab-btn.active .tab-count.warn {
+      background: rgba(250, 204, 21, 0.2);
+      color: #fde047;
+    }
+
+    .panel-view {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+    .panel-view.active { display: flex; }
+
+    .airlock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .empty-state {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      padding: 36px 16px;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      line-height: 1.65;
+    }
+
+    .airlock-card {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(250, 204, 21, 0.68);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.12);
+      animation: fadeSlide 0.25s ease;
+    }
+    .archive-card {
+      padding: 13px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+    }
+    .archive-card.approved { border-left: 3px solid var(--success); }
+    .archive-card.rejected { border-left: 3px solid var(--danger); }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .airlock-card h3 { font-size: 14px; color: #fde047; line-height: 1.35; }
+    .archive-card h3 { font-size: 13px; color: #f8fafc; line-height: 1.35; }
+    .status-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .status-pill.pending { background: rgba(250, 204, 21, 0.16); color: #fde047; }
+    .status-pill.approved { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .status-pill.rejected { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
+
+    .card-meta { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .card-summary { font-size: 13px; color: #cbd5e1; line-height: 1.5; margin-bottom: 10px; }
+    .card-details {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .card-details.open { display: block; }
+
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-approve {
+      background: #facc15;
+      color: #020617;
+      border: none;
+      font-weight: 700;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    .btn-approve:hover { background: #fde047; }
+    .btn-reject {
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.38);
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+    .btn-reject:hover { background: rgba(244, 63, 94, 0.28); border-color: #fb7185; }
+    .btn-detail { padding: 6px 10px; font-size: 12px; color: var(--muted); }
+
+    .log-box {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      max-height: 500px;
+      overflow-y: auto;
+      line-height: 1.65;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid var(--border);
+    }
+    .log-entry { padding: 2px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.06); }
+    .log-entry.jarvis { color: #fde68a; }
+    .log-entry.success { color: #6ee7b7; }
+    .log-entry.error { color: #fda4af; }
+
+    /* 설정 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel-solid);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal h3 {
+      font-size: 15px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .form-group {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group label {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .form-group select,
+    .form-group input[type="text"],
+    .form-group input[type="password"] {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      font-size: 13px;
+      outline: none;
+    }
+    .form-group input[type="range"] { width: 100%; accent-color: var(--core-c2); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  </style>
+</head>
+<body data-state="idle">
+  <header>
+    <div class="brand-group">
+      <div class="brand">ANTIGRAVITY <span>JARVIS</span></div>
+      <span class="brand-tag">3D CORE</span>
+      <div class="hud-clock" id="hudClock">00:00:00</div>
+    </div>
+    <div class="top-actions">
+      <div class="badge" id="linkStatus"><span class="dot"></span> 가상 모드 (폴더 미연결)</div>
+      <button id="connectBtn">📂 폴더 연결</button>
+      <button id="simBtn">⚡ 가상 결과 테스트</button>
+      <button id="muteBtn" class="icon-btn" title="음성 출력 켜기/끄기">🔊</button>
+      <button id="settingsBtn" class="icon-btn" title="TTS 및 시스템 설정">⚙️</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="stage-telemetry">
+        <div class="telemetry-group">
+          <span class="telemetry-pill" id="modeTelemetry">MODE: VIRTUAL</span>
+          <span class="telemetry-pill" id="fpsTelemetry">3D ENGINE: 60 FPS</span>
+        </div>
+        <div class="telemetry-group">
+          <span class="telemetry-pill" id="queueTelemetry">AIRLOCK: 0 PENDING</span>
+        </div>
+      </div>
+
+      <!-- 실시간 3D 홀로그램 코어 캔버스 -->
+      <div class="canvas-stage" id="canvasStage" title="드래그하여 3D 회전 · 스크롤 확대/축소 · 더블클릭 음성 명령">
+        <canvas id="jarvis3dCanvas"></canvas>
+        <div class="canvas-hint">DRAG: 3D ORBIT · SCROLL: ZOOM · DBL-CLICK: VOICE</div>
+      </div>
+
+      <div class="hud-center">
+        <div class="state-label" id="stateLabel">IDLE · STANDBY</div>
+        <div class="jarvis-subtitle" id="jarvisSubtitle">3D 홀로그램 코어를 드래그해 회전하거나, 명령을 입력해 보세요.</div>
+
+        <div class="controls">
+          <button id="micBtn" class="primary">🎤 말하기</button>
+          <input id="commandInput" type="text" placeholder="명령을 입력하거나 마이크를 눌러 말씀하세요 (예: 승인해, 경쟁사 3곳 분석)" />
+          <button id="sendBtn">전송</button>
+        </div>
+
+        <div class="mission-section">
+          <div class="quick-chips">
+            <button class="chip" data-cmd="고객 시점으로 우리 웹사이트 가입 절차 테스트해줘">🧪 가입 테스트</button>
+            <button class="chip" data-cmd="메시지 확인해서 방문 예약 8건 조율해줘">📅 예약 조율</button>
+            <button class="chip" data-cmd="경쟁사 3곳 분석해서 차별점 찾아줘">🔍 경쟁사 분석</button>
+            <button class="chip" data-cmd="신규 캠페인 영상 기획안 만들어줘">🎬 영상 캠페인</button>
+            <button class="chip" data-cmd="사진 6장으로 3D 무빙 투어 초안 만들어줘">🏠 3D 무빙 투어</button>
+            <button class="chip" data-cmd="내가 약속하고 잊어버린 할 일 찾아줘">🧠 잊은 약속 찾기</button>
+            <button class="chip" data-cmd="업무 자동화용 미니 툴 초안 제작해줘">🛠️ 미니 툴 제작</button>
+            <button class="chip" data-cmd="승인해">✅ 승인해</button>
+          </div>
+
+          <div class="bottom-toolbar">
+            <button onclick="setCoreState('idle')">대기(파랑)</button>
+            <button onclick="setCoreState('thinking')">생각(보라)</button>
+            <button onclick="setCoreState('working')">작업(초록)</button>
+            <button onclick="setCoreState('speaking')">말하기(금색)</button>
+            <span class="toolbar-divider"></span>
+            <button id="toggleMeshBtn" class="toggle-on">🌐 3D 메쉬</button>
+            <button id="toggleGridBtn" class="toggle-on">📡 홀로그램 바닥</button>
+            <button id="resetCamBtn">🎯 시점 초기화</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="panel-tabs">
+        <button class="tab-btn active" data-tab="airlock">
+          승인 대기 <span class="tab-count warn" id="pendingCount">0</span>
+        </button>
+        <button class="tab-btn" data-tab="archive">
+          아카이브 <span class="tab-count" id="archiveCount">0</span>
+        </button>
+        <button class="tab-btn" data-tab="logs">
+          로그 <span class="tab-count" id="logCount">0</span>
+        </button>
+      </div>
+
+      <div class="panel-view active" id="tab-airlock">
+        <div class="airlock-header">
+          <span>AIRLOCK · Nothing goes out without a yes</span>
+          <button class="ghost" id="approveAllBtn" style="font-size:12px;display:none;">모두 승인</button>
+        </div>
+        <div class="card-list" id="airlockList">
+          <div class="empty-state">
+            대기 중인 결과가 없습니다.<br />
+            미션 버튼을 누르거나 명령을 입력해 보세요.<br />
+            <strong>모든 결과는 승인 전 Airlock에 격리됩니다.</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-view" id="tab-archive">
+        <div class="airlock-header">
+          <span>ARCHIVE · 처리 완료 기록</span>
+          <button class="ghost" id="clearArchiveBtn" style="font-size:12px;">기록 비우기</button>
+        </div>
+        <div class="card-list" id="archiveList">
+          <div class="empty-state">아직 아카이브된 작업이 없습니다.</div>
+        </div>
+      </div>
+
+      <div class="panel-view" id="tab-logs">
+        <div class="airlock-header">
+          <span>SYSTEM TELEMETRY LOGS</span>
+          <button class="ghost" id="clearLogsBtn" style="font-size:12px;">지우기</button>
+        </div>
+        <div class="log-box" id="logBox"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 설정 모달 -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>
+        <span>⚙️ JARVIS 음성 & 어댑터 설정</span>
+        <button class="ghost" id="closeSettingsBtn">✕</button>
+      </h3>
+
+      <div class="form-group">
+        <label>TTS 엔진 (Provider)</label>
+        <select id="cfgProvider">
+          <option value="browser">Browser SpeechSynthesis (무료 기본)</option>
+          <option value="elevenlabs">ElevenLabs API (고품질 커스텀)</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="browserVoiceGroup">
+        <label>한국어 음성 선택</label>
+        <select id="cfgVoice"></select>
+      </div>
+
+      <div class="form-group">
+        <label><span>말하기 속도 (Rate)</span><span id="rateVal">1.02</span></label>
+        <input type="range" id="cfgRate" min="0.7" max="1.5" step="0.02" value="1.02" />
+      </div>
+
+      <div class="form-group">
+        <label><span>음높이 (Pitch)</span><span id="pitchVal">1.00</span></label>
+        <input type="range" id="cfgPitch" min="0.7" max="1.4" step="0.05" value="1.0" />
+      </div>
+
+      <div id="elevenLabsGroup" style="display:none;">
+        <div class="form-group">
+          <label>ElevenLabs API Key</label>
+          <input type="password" id="cfgElevenKey" placeholder="sk_..." />
+        </div>
+        <div class="form-group">
+          <label>ElevenLabs Voice ID</label>
+          <input type="text" id="cfgElevenVoice" placeholder="예: 21m00Tcm4TlvDq8ikWAM" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="testVoiceBtn">🔊 음성 테스트</button>
+        <button class="primary" id="saveSettingsBtn">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. REAL-TIME 3D HOLOGRAPHIC JARVIS CORE ENGINE (Pure 3D Projection)
+    // =========================================================================
+    const STATE_PALETTES = {
+      idle:     { c1: [14, 165, 233],  c2: [56, 189, 248],  speed: 0.45, energy: 0.18 },
+      thinking: { c1: [139, 92, 246],  c2: [192, 132, 252], speed: 1.05, energy: 0.55 },
+      working:  { c1: [16, 185, 129],  c2: [52, 211, 153],  speed: 1.55, energy: 0.72 },
+      speaking: { c1: [245, 158, 11],  c2: [253, 224, 71],  speed: 0.95, energy: 0.95 }
+    };
+
+    const engine3D = {
+      canvas: document.getElementById('jarvis3dCanvas'),
+      ctx: null,
+      width: 600,
+      height: 360,
+      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      state: 'idle',
+      curC1: [...STATE_PALETTES.idle.c1],
+      curC2: [...STATE_PALETTES.idle.c2],
+      curSpeed: 0.45,
+      audioEnergy: 0.18,
+      targetEnergy: 0.18,
+      time: 0,
+      // 인터랙티브 3D 카메라
+      rotX: 0.28,
+      rotY: 0.0,
+      velX: 0,
+      velY: 0,
+      zoom: 1.0,
+      isDragging: false,
+      lastX: 0,
+      lastY: 0,
+      showMesh: true,
+      showGrid: true,
+      shockwaves: [],
+      particles: [],
+      meshVertices: [],
+      meshEdges: [],
+      synapses: [],
+      rings: []
+    };
+
+    function init3DGeometry() {
+      // 1) 1,400개 3D 피보나치 구형 + 플라즈마 쉘 파티클
+      const N = 1350;
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < N; i++) {
+        const y = 1 - (i / (N - 1)) * 2;
+        const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = goldenAngle * i;
+        const layer = i % 5 === 0 ? 1.18 + Math.random() * 0.18 : (i % 3 === 0 ? 0.62 + Math.random() * 0.2 : 0.96 + Math.random() * 0.08);
+        engine3D.particles.push({
+          bx: Math.cos(theta) * radiusAtY,
+          by: y,
+          bz: Math.sin(theta) * radiusAtY,
+          r: layer,
+          phase: Math.random() * Math.PI * 2,
+          size: i % 11 === 0 ? 2.4 : 1.15 + Math.random() * 0.9,
+          bright: i % 5 === 0
+        });
+      }
+
+      // 2) 3D Geodesic Icosahedron Wireframe (내부 홀로그램 코어)
+      const t = (1 + Math.sqrt(5)) / 2;
+      const rawVerts = [
+        [-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0],
+        [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t],
+        [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]
+      ].map(([x, y, z]) => {
+        const len = Math.hypot(x, y, z);
+        return [x / len, y / len, z / len];
+      });
+
+      const faces = [
+        [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
+        [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+        [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
+        [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]
+      ];
+
+      // 1회 세분화(Subdivide)하여 정교한 3D 지오데식 구체 생성
+      const vertMap = new Map();
+      const verts = [...rawVerts];
+      function getMid(i1, i2) {
+        const key = i1 < i2 ? `${i1}_${i2}` : `${i2}_${i1}`;
+        if (vertMap.has(key)) return vertMap.get(key);
+        const a = verts[i1], b = verts[i2];
+        const mx = a[0] + b[0], my = a[1] + b[1], mz = a[2] + b[2];
+        const l = Math.hypot(mx, my, mz);
+        const idx = verts.length;
+        verts.push([mx / l, my / l, mz / l]);
+        vertMap.set(key, idx);
+        return idx;
+      }
+
+      const edgeSet = new Set();
+      function addEdge(a, b) {
+        const key = a < b ? `${a}_${b}` : `${b}_${a}`;
+        if (!edgeSet.has(key)) {
+          edgeSet.add(key);
+          engine3D.meshEdges.push([a, b]);
+        }
+      }
+
+      faces.forEach(([a, b, c]) => {
+        const ab = getMid(a, b);
+        const bc = getMid(b, c);
+        const ca = getMid(c, a);
+        [[a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]].forEach(([u, v, w]) => {
+          addEdge(u, v); addEdge(v, w); addEdge(w, u);
+        });
+      });
+      engine3D.meshVertices = verts;
+
+      // 3) 3D 자이로스코프 아크 링 (다축 회전 + 눈금 세그먼트)
+      engine3D.rings = [
+        { radius: 1.44, tiltX: 1.15, tiltZ: 0.25, speed: 0.65, segments: 64, dashed: false, ticks: true, alpha: 0.65 },
+        { radius: 1.62, tiltX: -0.95, tiltZ: 0.62, speed: -0.48, segments: 72, dashed: true, ticks: false, alpha: 0.5 },
+        { radius: 1.80, tiltX: 0.42, tiltZ: -1.08, speed: 0.32, segments: 80, dashed: false, ticks: true, alpha: 0.36 },
+        { radius: 1.24, tiltX: 1.48, tiltZ: -0.35, speed: -0.95, segments: 48, dashed: true, ticks: false, alpha: 0.55 }
+      ];
+    }
+
+    function triggerShockwave(strength = 1.0) {
+      engine3D.shockwaves.push({ r: 0.55, alpha: 0.9 * strength, speed: 0.032 + strength * 0.015 });
+    }
+
+    function resize3DCanvas() {
+      const stage = document.getElementById('canvasStage');
+      const rect = stage.getBoundingClientRect();
+      engine3D.width = Math.max(300, rect.width);
+      engine3D.height = Math.max(260, rect.height);
+      engine3D.canvas.width = Math.round(engine3D.width * engine3D.dpr);
+      engine3D.canvas.height = Math.round(engine3D.height * engine3D.dpr);
+      engine3D.ctx = engine3D.canvas.getContext('2d');
+      engine3D.ctx.setTransform(engine3D.dpr, 0, 0, engine3D.dpr, 0, 0);
+    }
+
+    function rotatePoint(x, y, z, rx, ry) {
+      // Y축 회전 후 X축 회전
+      const cosY = Math.cos(ry), sinY = Math.sin(ry);
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+      const cosX = Math.cos(rx), sinX = Math.sin(rx);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+      return [x1, y2, z2];
+    }
+
+    function project3D(x, y, z, scale, cx, cy) {
+      const fov = 4.4;
+      const depth = fov / (fov + z);
+      return {
+        x: cx + x * scale * depth,
+        y: cy + y * scale * depth,
+        z,
+        depth
+      };
+    }
+
+    let fpsFrames = 0;
+    let lastFpsTime = performance.now();
+
+    function render3DFrame(now) {
+      requestAnimationFrame(render3DFrame);
+      if (!engine3D.ctx) return;
+
+      fpsFrames++;
+      if (now - lastFpsTime >= 1000) {
+        document.getElementById('fpsTelemetry').textContent = `3D ENGINE: ${fpsFrames} FPS`;
+        fpsFrames = 0;
+        lastFpsTime = now;
+      }
+
+      const ctx = engine3D.ctx;
+      const w = engine3D.width;
+      const h = engine3D.height;
+      const cx = w * 0.5;
+      const cy = h * 0.47;
+      const baseScale = Math.min(w, h) * 0.25 * engine3D.zoom;
+
+      // 상태 색상·속도 부드럽게 보간
+      const target = STATE_PALETTES[engine3D.state] || STATE_PALETTES.idle;
+      for (let i = 0; i < 3; i++) {
+        engine3D.curC1[i] += (target.c1[i] - engine3D.curC1[i]) * 0.06;
+        engine3D.curC2[i] += (target.c2[i] - engine3D.curC2[i]) * 0.06;
+      }
+      engine3D.curSpeed += (target.speed - engine3D.curSpeed) * 0.05;
+
+      // 음성/작업 에너지 시뮬레이션
+      if (engine3D.state === 'speaking') {
+        engine3D.targetEnergy = 0.55 + Math.abs(Math.sin(engine3D.time * 9.5) * Math.cos(engine3D.time * 4.3)) * 0.65;
+      } else if (engine3D.state === 'thinking') {
+        engine3D.targetEnergy = 0.35 + Math.abs(Math.sin(engine3D.time * 4.2)) * 0.35;
+      } else if (engine3D.state === 'working') {
+        engine3D.targetEnergy = 0.48 + Math.abs(Math.sin(engine3D.time * 7.0)) * 0.4;
+      } else {
+        engine3D.targetEnergy = 0.14 + Math.sin(engine3D.time * 1.8) * 0.05;
+      }
+      engine3D.audioEnergy += (engine3D.targetEnergy - engine3D.audioEnergy) * 0.14;
+
+      engine3D.time += 0.016 * engine3D.curSpeed;
+
+      // 드래그 관성 + 자동 회전
+      if (!engine3D.isDragging) {
+        engine3D.rotY += 0.0055 * engine3D.curSpeed + engine3D.velY;
+        engine3D.rotX += engine3D.velX;
+        engine3D.velX *= 0.93;
+        engine3D.velY *= 0.93;
+        engine3D.rotX = Math.max(-1.15, Math.min(1.15, engine3D.rotX));
+      }
+
+      const [r1, g1, b1] = engine3D.curC1.map(Math.round);
+      const [r2, g2, b2] = engine3D.curC2.map(Math.round);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1) 중앙 코어 볼류메트릭 글로우
+      const glowRadius = baseScale * (1.85 + engine3D.audioEnergy * 0.45);
+      const bgGlow = ctx.createRadialGradient(cx, cy, baseScale * 0.1, cx, cy, glowRadius);
+      bgGlow.addColorStop(0, `rgba(${r2}, ${g2}, ${b2}, ${0.34 + engine3D.audioEnergy * 0.18})`);
+      bgGlow.addColorStop(0.45, `rgba(${r1}, ${g1}, ${b1}, 0.14)`);
+      bgGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = bgGlow;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      // 2) 3D 홀로그램 바닥 레이더 그리드
+      if (engine3D.showGrid) {
+        const floorY = 1.68;
+        ctx.strokeStyle = `rgba(${r1}, ${g1}, ${b1}, 0.22)`;
+        ctx.lineWidth = 1;
+        for (let ringR = 0.55; ringR <= 2.3; ringR += 0.55) {
+          ctx.beginPath();
+          for (let s = 0; s <= 48; s++) {
+            const ang = (s / 48) * Math.PI * 2 + engine3D.time * 0.25;
+            const [rx, ry, rz] = rotatePoint(Math.cos(ang) * ringR, floorY, Math.sin(ang) * ringR, Math.max(0.22, engine3D.rotX * 0.45 + 0.32), engine3D.rotY * 0.3);
+            const p = project3D(rx, ry, rz, baseScale, cx, cy);
+            if (s === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+        }
+        // 방사형 축선
+        for (let k = 0; k < 8; k++) {
+          const ang = (k / 8) * Math.PI * 2 + engine3D.time * 0.25;
+          const [x1, y1, z1] = rotatePoint(Math.cos(ang) * 0.4, floorY, Math.sin(ang) * 0.4, Math.max(0.22, engine3D.rotX * 0.45 + 0.32), engine3D.rotY * 0.3);
+          const [x2, y2, z2] = rotatePoint(Math.cos(ang) * 2.25, floorY, Math.sin(ang) * 2.25, Math.max(0.22, engine3D.rotX * 0.45 + 0.32), engine3D.rotY * 0.3);
+          const p1 = project3D(x1, y1, z1, baseScale, cx, cy);
+          const p2 = project3D(x2, y2, z2, baseScale, cx, cy);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+      }
+
+      // 3) 3D 자이로스코프 아크 링
+      engine3D.rings.forEach((ring, idx) => {
+        const spin = engine3D.time * ring.speed * 1.4;
+        const cosTX = Math.cos(ring.tiltX), sinTX = Math.sin(ring.tiltX);
+        const cosTZ = Math.cos(ring.tiltZ), sinTZ = Math.sin(ring.tiltZ);
+        const rRad = ring.radius * (1 + engine3D.audioEnergy * (idx === 0 ? 0.08 : 0.04));
+
+        ctx.strokeStyle = `rgba(${r2}, ${g2}, ${b2}, ${ring.alpha})`;
+        ctx.lineWidth = idx === 0 ? 1.5 : 1.0;
+
+        for (let s = 0; s < ring.segments; s++) {
+          if (ring.dashed && s % 3 === 0) continue;
+          const a0 = (s / ring.segments) * Math.PI * 2 + spin;
+          const a1 = ((s + 0.72) / ring.segments) * Math.PI * 2 + spin;
+
+          const pts = [a0, a1].map(a => {
+            const lx = Math.cos(a) * rRad;
+            const ly = Math.sin(a) * rRad;
+            // 로컬 틸트 X -> Z
+            const y1 = ly * cosTX;
+            const z1 = ly * sinTX;
+            const x2 = lx * cosTZ - y1 * sinTZ;
+            const y2 = lx * sinTZ + y1 * cosTZ;
+            const [wx, wy, wz] = rotatePoint(x2, y2, z1, engine3D.rotX, engine3D.rotY);
+            return project3D(wx, wy, wz, baseScale, cx, cy);
+          });
+
+          const depthAlpha = Math.max(0.12, Math.min(1, (pts[0].depth - 0.55) * 1.6));
+          ctx.strokeStyle = `rgba(${r2}, ${g2}, ${b2}, ${ring.alpha * depthAlpha})`;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          ctx.lineTo(pts[1].x, pts[1].y);
+          ctx.stroke();
+
+          // HUD 눈금(Tick)
+          if (ring.ticks && s % 4 === 0) {
+            const tickRad = rRad + 0.08 + engine3D.audioEnergy * 0.06;
+            const lx = Math.cos(a0) * tickRad;
+            const ly = Math.sin(a0) * tickRad;
+            const y1 = ly * cosTX, z1 = ly * sinTX;
+            const x2 = lx * cosTZ - y1 * sinTZ, y2 = lx * sinTZ + y1 * cosTZ;
+            const [wx, wy, wz] = rotatePoint(x2, y2, z1, engine3D.rotX, engine3D.rotY);
+            const pt = project3D(wx, wy, wz, baseScale, cx, cy);
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            ctx.lineTo(pt.x, pt.y);
+            ctx.stroke();
+          }
+        }
+      });
+
+      // 4) 3D Geodesic Wireframe Mesh (오디오 반응형 변형)
+      if (engine3D.showMesh) {
+        const projectedVerts = engine3D.meshVertices.map(([vx, vy, vz], i) => {
+          const pulse = 1 + Math.sin(engine3D.time * 3.5 + i * 0.7) * 0.045 * (0.4 + engine3D.audioEnergy * 1.8);
+          const scaleM = 0.86 * pulse;
+          const [rx, ry, rz] = rotatePoint(vx * scaleM, vy * scaleM, vz * scaleM, engine3D.rotX, engine3D.rotY * 1.15);
+          return project3D(rx, ry, rz, baseScale, cx, cy);
+        });
+
+        ctx.lineWidth = 0.9;
+        for (let i = 0; i < engine3D.meshEdges.length; i++) {
+          const [a, b] = engine3D.meshEdges[i];
+          const pa = projectedVerts[a];
+          const pb = projectedVerts[b];
+          const avgDepth = (pa.depth + pb.depth) * 0.5;
+          const alpha = Math.max(0.06, Math.min(0.55, (avgDepth - 0.6) * 0.95));
+          ctx.strokeStyle = `rgba(${r2}, ${g2}, ${b2}, ${alpha})`;
+          ctx.beginPath();
+          ctx.moveTo(pa.x, pa.y);
+          ctx.lineTo(pb.x, pb.y);
+          ctx.stroke();
+        }
+      }
+
+      // 5) 1,350개 3D 홀로그램 파티클 (깊이 투영)
+      const wobbleAmp = 0.06 + engine3D.audioEnergy * 0.22;
+      for (let i = 0; i < engine3D.particles.length; i++) {
+        const p = engine3D.particles[i];
+        const wave = Math.sin(engine3D.time * 3.8 + p.phase + p.by * 4.5) * wobbleAmp;
+        const rad = p.r + wave;
+        const [rx, ry, rz] = rotatePoint(p.bx * rad, p.by * rad, p.bz * rad, engine3D.rotX, engine3D.rotY);
+        const proj = project3D(rx, ry, rz, baseScale, cx, cy);
+        if (proj.depth <= 0.2) continue;
+
+        const alpha = Math.max(0.08, Math.min(0.95, (proj.depth - 0.55) * 1.45));
+        const sz = Math.max(0.7, p.size * proj.depth * (p.bright ? 1.15 : 0.9));
+
+        ctx.fillStyle = p.bright
+          ? `rgba(255, 255, 255, ${alpha * 0.9})`
+          : `rgba(${r2}, ${g2}, ${b2}, ${alpha * 0.85})`;
+        ctx.fillRect(proj.x - sz * 0.5, proj.y - sz * 0.5, sz, sz);
+      }
+
+      // 6) 중앙 아크 코어 핵 (Nucleus)
+      const coreR = baseScale * (0.34 + engine3D.audioEnergy * 0.09);
+      const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
+      coreGrad.addColorStop(0, `rgba(255, 255, 255, 0.92)`);
+      coreGrad.addColorStop(0.35, `rgba(${r2}, ${g2}, ${b2}, 0.72)`);
+      coreGrad.addColorStop(0.78, `rgba(${r1}, ${g1}, ${b1}, 0.22)`);
+      coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 7) 360° 오디오 반응형 스펙트럼 링
+      const specBars = 48;
+      const specBaseR = baseScale * 1.08;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < specBars; i++) {
+        const ang = (i / specBars) * Math.PI * 2 - engine3D.time * 0.4;
+        const barH = (0.04 + Math.abs(Math.sin(engine3D.time * 7 + i * 0.65)) * 0.22 * engine3D.audioEnergy) * baseScale;
+        const x0 = cx + Math.cos(ang) * specBaseR;
+        const y0 = cy + Math.sin(ang) * specBaseR;
+        const x1 = cx + Math.cos(ang) * (specBaseR + barH);
+        const y1 = cy + Math.sin(ang) * (specBaseR + barH);
+        ctx.strokeStyle = `rgba(${r2}, ${g2}, ${b2}, ${0.28 + engine3D.audioEnergy * 0.5})`;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+      }
+
+      // 8) 3D 에너지 충격파(Shockwaves)
+      for (let i = engine3D.shockwaves.length - 1; i >= 0; i--) {
+        const sw = engine3D.shockwaves[i];
+        sw.r += sw.speed;
+        sw.alpha *= 0.94;
+        if (sw.alpha < 0.02) {
+          engine3D.shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = `rgba(${r2}, ${g2}, ${b2}, ${sw.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, baseScale * sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    // 3D 마우스/터치 오빗 & 줌 이벤트
+    const canvasStage = document.getElementById('canvasStage');
+    canvasStage.addEventListener('pointerdown', (e) => {
+      engine3D.isDragging = true;
+      engine3D.lastX = e.clientX;
+      engine3D.lastY = e.clientY;
+      canvasStage.setPointerCapture(e.pointerId);
+    });
+    canvasStage.addEventListener('pointermove', (e) => {
+      if (!engine3D.isDragging) return;
+      const dx = e.clientX - engine3D.lastX;
+      const dy = e.clientY - engine3D.lastY;
+      engine3D.lastX = e.clientX;
+      engine3D.lastY = e.clientY;
+      engine3D.velY = dx * 0.008;
+      engine3D.velX = dy * 0.008;
+      engine3D.rotY += engine3D.velY;
+      engine3D.rotX = Math.max(-1.15, Math.min(1.15, engine3D.rotX + engine3D.velX));
+    });
+    canvasStage.addEventListener('pointerup', () => { engine3D.isDragging = false; });
+    canvasStage.addEventListener('pointercancel', () => { engine3D.isDragging = false; });
+    canvasStage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      engine3D.zoom = Math.max(0.65, Math.min(1.65, engine3D.zoom - e.deltaY * 0.0008));
+    }, { passive: false });
+    canvasStage.addEventListener('dblclick', () => startVoiceRecognition());
+
+    document.getElementById('toggleMeshBtn').onclick = (e) => {
+      engine3D.showMesh = !engine3D.showMesh;
+      e.currentTarget.classList.toggle('toggle-on', engine3D.showMesh);
+    };
+    document.getElementById('toggleGridBtn').onclick = (e) => {
+      engine3D.showGrid = !engine3D.showGrid;
+      e.currentTarget.classList.toggle('toggle-on', engine3D.showGrid);
+    };
+    document.getElementById('resetCamBtn').onclick = () => {
+      engine3D.rotX = 0.28;
+      engine3D.rotY = 0;
+      engine3D.velX = 0;
+      engine3D.velY = 0;
+      engine3D.zoom = 1.0;
+      triggerShockwave(0.8);
+    };
+
+    init3DGeometry();
+    resize3DCanvas();
+    window.addEventListener('resize', resize3DCanvas);
+    requestAnimationFrame(render3DFrame);
+
+    // =========================================================================
+    // 2. JARVIS COMMAND CENTER, VOICE, TTS & AIRLOCK LOGIC
+    // =========================================================================
+    const DEFAULT_TTS_CONFIG = {
+      provider: 'browser',
+      browserVoiceName: 'Google 한국의',
+      rate: 1.02,
+      pitch: 1.0,
+      muted: false,
+      elevenLabsApiKey: '',
+      elevenLabsVoiceId: ''
+    };
+    const TTS_CONFIG = {
+      ...DEFAULT_TTS_CONFIG,
+      ...JSON.parse(localStorage.getItem('jarvis_tts_config') || '{}')
+    };
+
+    let rootDirHandle = null;
+    let inboxHandle = null;
+    let outboxHandle = null;
+    let archiveHandle = null;
+    let pollTimer = null;
+    const seenOutboxFiles = new Set();
+    const pendingCards = [];
+    let archiveItems = JSON.parse(localStorage.getItem('jarvis_archive_items') || '[]');
+    let logCounter = 0;
+
+    let isListening = false;
+    let activeRecognition = null;
+    let latestTranscript = '';
+
+    const logBox = document.getElementById('logBox');
+    const subtitleEl = document.getElementById('jarvisSubtitle');
+
+    function nowTimestamp() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function updateClock() {
+      document.getElementById('hudClock').textContent = new Date().toTimeString().slice(0, 8);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function addLog(msg, type = 'info') {
+      logCounter++;
+      document.getElementById('logCount').textContent = logCounter;
+      const time = new Date().toTimeString().slice(0, 8);
+      const line = document.createElement('div');
+      line.className = `log-entry ${type}`;
+      line.textContent = `[${time}] ${msg}`;
+      logBox.prepend(line);
+    }
+
+    function setCoreState(state) {
+      document.body.dataset.state = state;
+      engine3D.state = state;
+      triggerShockwave(state === 'working' || state === 'speaking' ? 1.1 : 0.7);
+      const labels = {
+        idle: 'IDLE · STANDBY',
+        thinking: 'THINKING · LISTENING',
+        working: 'WORKING · EXECUTING',
+        speaking: 'SPEAKING · RESPONSE'
+      };
+      document.getElementById('stateLabel').textContent = labels[state] || state.toUpperCase();
+    }
+
+    async function speakText(text) {
+      if (!text) return;
+      subtitleEl.textContent = text;
+      addLog(`자비스: ${text}`, 'jarvis');
+
+      if (TTS_CONFIG.muted) {
+        setCoreState('speaking');
+        setTimeout(() => setCoreState('idle'), Math.min(3200, Math.max(1200, text.length * 45)));
+        return;
+      }
+
+      if (TTS_CONFIG.provider === 'elevenlabs' && TTS_CONFIG.elevenLabsApiKey && TTS_CONFIG.elevenLabsVoiceId) {
+        try {
+          setCoreState('speaking');
+          const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${TTS_CONFIG.elevenLabsVoiceId}`, {
+            method: 'POST',
+            headers: {
+              'xi-api-key': TTS_CONFIG.elevenLabsApiKey,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2' })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const blob = await res.blob();
+          const audio = new Audio(URL.createObjectURL(blob));
+          audio.onended = () => setCoreState('idle');
+          audio.onerror = () => setCoreState('idle');
+          await audio.play();
+          return;
+        } catch (err) {
+          addLog(`ElevenLabs TTS 오류 (브라우저 TTS로 전환): ${err.message}`, 'error');
+        }
+      }
+
+      if (!('speechSynthesis' in window)) {
+        setCoreState('idle');
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      utter.rate = Number(TTS_CONFIG.rate) || 1.02;
+      utter.pitch = Number(TTS_CONFIG.pitch) || 1.0;
+
+      const voices = window.speechSynthesis.getVoices();
+      const preferred =
+        voices.find(v => v.name === TTS_CONFIG.browserVoiceName) ||
+        voices.find(v => v.name.includes(TTS_CONFIG.browserVoiceName)) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
+      if (preferred) utter.voice = preferred;
+
+      let ended = false;
+      const finish = () => {
+        if (ended) return;
+        ended = true;
+        setCoreState('idle');
+      };
+      utter.onstart = () => setCoreState('speaking');
+      utter.onend = finish;
+      utter.onerror = finish;
+      window.speechSynthesis.speak(utter);
+      setTimeout(finish, Math.max(4000, text.length * 140));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function updateCounts() {
+      document.getElementById('pendingCount').textContent = pendingCards.length;
+      document.getElementById('archiveCount').textContent = archiveItems.length;
+      document.getElementById('queueTelemetry').textContent = `AIRLOCK: ${pendingCards.length} PENDING`;
+      document.getElementById('approveAllBtn').style.display = pendingCards.length > 1 ? 'inline-flex' : 'none';
+
+      if (pendingCards.length === 0) {
+        document.getElementById('airlockList').innerHTML =
+          '<div class="empty-state">대기 중인 결과가 없습니다.<br />미션 버튼을 누르거나 명령을 입력해 보세요.<br /><strong>모든 결과는 승인 전 Airlock에 격리됩니다.</strong></div>';
+      }
+    }
+
+    function renderArchiveList() {
+      const list = document.getElementById('archiveList');
+      if (archiveItems.length === 0) {
+        list.innerHTML = '<div class="empty-state">아직 아카이브된 작업이 없습니다.</div>';
+        return;
+      }
+      list.innerHTML = '';
+      archiveItems.forEach(item => {
+        const card = document.createElement('div');
+        card.className = `archive-card ${item.status}`;
+        card.innerHTML = `
+          <div class="card-top">
+            <h3>${escapeHtml(item.title)}</h3>
+            <span class="status-pill ${item.status}">${item.status === 'approved' ? '승인됨' : '반려됨'}</span>
+          </div>
+          <div class="card-meta">${escapeHtml(item.fileName)} · ${escapeHtml(item.processed_at)}</div>
+          <p class="card-summary" style="margin-bottom:0;">${escapeHtml(item.summary)}</p>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function renderAirlockCard(data, fileName, isVirtual = false) {
+      const list = document.getElementById('airlockList');
+      if (pendingCards.length === 0) list.innerHTML = '';
+
+      const detailsText = data.details || [
+        `• 요청 ID: ${data.id || fileName}`,
+        `• 분류: ${data.category || '일반 작업'}`,
+        `• 상태: Airlock 최종 승인 대기`
+      ].join('\n');
+
+      const card = document.createElement('div');
+      card.className = 'airlock-card';
+      card.innerHTML = `
+        <div class="card-top">
+          <h3>${escapeHtml(data.title || fileName)}</h3>
+          <span class="status-pill pending">승인 대기</span>
+        </div>
+        <div class="card-meta">${isVirtual ? '가상 시뮬레이션' : escapeHtml(fileName)} · ${escapeHtml(data.created_at || nowTimestamp())}</div>
+        <p class="card-summary">${escapeHtml(data.summary || '결과가 준비되었습니다. 승인을 기다리고 있습니다.')}</p>
+        <div class="card-details">${escapeHtml(detailsText)}</div>
+        <div class="card-actions">
+          <button class="btn-approve">✓ 승인 (Approve)</button>
+          <button class="btn-reject">✕ 반려</button>
+          <button class="btn-detail">상세</button>
+        </div>
+      `;
+
+      card.querySelector('.btn-approve').onclick = () => resolveAirlockItem(fileName, data, 'approved', isVirtual);
+      card.querySelector('.btn-reject').onclick = () => resolveAirlockItem(fileName, data, 'rejected', isVirtual);
+      card.querySelector('.btn-detail').onclick = (e) => {
+        const box = card.querySelector('.card-details');
+        box.classList.toggle('open');
+        e.target.textContent = box.classList.contains('open') ? '접기' : '상세';
+      };
+
+      list.prepend(card);
+      pendingCards.push({ name: fileName, data, el: card, isVirtual });
+      triggerShockwave(1.2);
+      updateCounts();
+    }
+
+    async function resolveAirlockItem(fileName, data, decision = 'approved', isVirtual = false, silent = false) {
+      const processedAt = nowTimestamp();
+
+      if (!isVirtual && outboxHandle && archiveHandle) {
+        try {
+          const srcHandle = await outboxHandle.getFileHandle(fileName);
+          const raw = await (await srcHandle.getFile()).text();
+          let outText = raw;
+          try {
+            const json = JSON.parse(raw);
+            json.status = decision;
+            json[`${decision}_at`] = processedAt;
+            outText = JSON.stringify(json, null, 2);
+          } catch {}
+          const destName = decision === 'rejected' ? `rejected_${fileName}` : fileName;
+          const destHandle = await archiveHandle.getFileHandle(destName, { create: true });
+          const w = await destHandle.createWritable();
+          await w.write(outText);
+          await w.close();
+          await outboxHandle.removeEntry(fileName);
+        } catch (err) {
+          addLog(`archive 이동 오류: ${err.message}`, 'error');
+          return;
+        }
+      }
+
+      const idx = pendingCards.findIndex(item => item.name === fileName);
+      if (idx !== -1) {
+        pendingCards[idx].el.remove();
+        pendingCards.splice(idx, 1);
+      }
+
+      archiveItems.unshift({
+        fileName,
+        title: data?.title || fileName,
+        summary: data?.summary || '',
+        status: decision,
+        processed_at: processedAt
+      });
+      archiveItems = archiveItems.slice(0, 50);
+      localStorage.setItem('jarvis_archive_items', JSON.stringify(archiveItems));
+
+      renderArchiveList();
+      updateCounts();
+      addLog(`[${decision === 'approved' ? '승인' : '반려'}] ${data?.title || fileName}`, decision === 'approved' ? 'success' : 'error');
+
+      if (!silent) {
+        speakText(decision === 'approved'
+          ? `${data?.title || '요청한 작업'}을 승인하여 아카이브로 이동했습니다.`
+          : `${data?.title || '요청한 작업'}을 반려 처리했습니다.`);
+      }
+    }
+
+    function isApproveCommand(t) { return ['승인해', '승인해줘', '승인할게', '승인', '좋아승인', '확정해'].some(k => t.replace(/\s+/g, '').toLowerCase().includes(k)); }
+    function isApproveAllCommand(t) { return ['모두승인', '전체승인', '다승인'].some(k => t.replace(/\s+/g, '').toLowerCase().includes(k)); }
+    function isRejectCommand(t) { return ['반려해', '반려', '거절해', '취소해'].some(k => t.replace(/\s+/g, '').toLowerCase().includes(k)); }
+    function isStatusCommand(t) { return ['상태보고', '현재상태', '몇건'].some(k => t.replace(/\s+/g, '').toLowerCase().includes(k)); }
+
+    function buildVirtualResult(cleaned) {
+      const id = `sim_${Date.now()}`;
+      const lower = cleaned.toLowerCase();
+
+      if (lower.includes('가입') || lower.includes('테스트')) {
+        return {
+          id, category: 'Job 1 · QA 테스트', title: '고객 시점 회원가입 플로우 점검',
+          summary: '가입 절차 4단계를 시뮬레이션했습니다. 모바일 비밀번호 확인 단계에서 UX 지연 1건을 발견했습니다.',
+          details: '• 테스트 시나리오: 신규 방문자 -> 이메일 입력 -> 인증 -> 완료\n• 발견 이슈: 3단계 입력 오류 시 스크롤 포커스 누락\n• Airlock: 수정 패치 적용 전 최종 승인 대기',
+          created_at: nowTimestamp()
+        };
+      }
+      if (lower.includes('예약') || lower.includes('조율')) {
+        return {
+          id, category: 'Job 2 · 일정 조율', title: '방문 예약 8건 자동 정리',
+          summary: '7건의 예약 초안을 확정 가능 상태로 정리했고, 일정이 겹치는 8번째 요청은 안전하게 보류했습니다.',
+          details: '• 자동 배정: 7건 (시간 충돌 없음)\n• 보류 처리: 8번째 요청 (기존 일정과 30분 중복)\n• Airlock: 발송 전 사용자 최종 확인 대기',
+          created_at: nowTimestamp()
+        };
+      }
+      if (lower.includes('경쟁사') || lower.includes('분석')) {
+        return {
+          id, category: 'Job 3 · 경쟁사 분석', title: '경쟁사 3곳 핵심 공백 분석',
+          summary: '경쟁사 3곳이 모두 다루지 않는 온보딩 속도 및 투명 가격 정책 공백을 포착했습니다.',
+          details: '• 분석 대상: 주요 경쟁사 A, B, C\n• 핵심 발견: 3곳 모두 초기 세팅 지원 및 실시간 미리보기 부재\n• 제안 전략: 1분 무료 체험 랜딩 섹션 추가',
+          created_at: nowTimestamp()
+        };
+      }
+      if (lower.includes('영상') || lower.includes('캠페인')) {
+        return {
+          id, category: 'Job 4 · 영상 캠페인', title: '신규 캠페인 필름 스토리보드 초안',
+          summary: '15초 숏폼 3종과 60초 메인 캠페인 대본·컷 리스트 초안을 완성했습니다.',
+          details: '• 구성: 훅(0~3초) -> 문제 공감 -> 3D 솔루션 데모 -> CTA\n• 산출물: 숏폼 대본 3편 + 썸네일 카피 5안\n• 미기재 항목: 최종 배포 일정',
+          created_at: nowTimestamp()
+        };
+      }
+      if (lower.includes('투어') || lower.includes('사진')) {
+        return {
+          id, category: 'Job 5 · 3D 무빙 투어', title: '사진 6장 기반 3D 무빙 투어',
+          summary: '사진 6장의 공간 시퀀스를 연결한 3D 카메라 패스 및 전환 자막 초안을 준비했습니다.',
+          details: '• 씬 구성: 입구 -> 거실 -> 다이닝 -> 테라스 -> 마스터룸 -> 야경\n• 연출: 패럴랙스 줌인 + 공간 포인트 자막\n• Airlock: 렌더링 내보내기 전 최종 승인 대기',
+          created_at: nowTimestamp()
+        };
+      }
+      if (lower.includes('약속') || lower.includes('잊')) {
+        return {
+          id, category: 'Job 6 · 리마인드 감사', title: '미이행 약속 및 후속 조치 3건 발견',
+          summary: '최근 대화에서 회신을 약속하고 누락된 3건을 찾아 초안 답장을 준비했습니다.',
+          details: '1. 제안서 PDF 공유 건 (3일 경과)\n2. 미팅 일정 회신 건 (2일 경과)\n3. 견적 수정본 전달 건 (1일 경과)\n• Airlock: 발송 전 모두 격리 보관 중',
+          created_at: nowTimestamp()
+        };
+      }
+      if (lower.includes('툴') || lower.includes('제작')) {
+        return {
+          id, category: 'Job 7 · 미니 툴 빌드', title: '맞춤형 업무 자동화 미니 툴 초안',
+          summary: '요청하신 단일 페이지 계산·정리 도구의 프로토타입과 테스트 결과를 준비했습니다.',
+          details: '• 구성: 입력 폼 + 실시간 자동 계산 + CSV 내보내기\n• 검증: 기본 엣지 케이스 5종 통과\n• Airlock: 배포 승인 대기 중',
+          created_at: nowTimestamp()
+        };
+      }
+
+      return {
+        id, category: '일반 명령', title: cleaned.slice(0, 22),
+        summary: `'${cleaned}' 작업 초안이 완료되어 Airlock 승인을 기다리고 있습니다. '승인해'라고 말씀하세요.`,
+        details: `• 원문 명령: ${cleaned}\n• 처리 모드: 3D Virtual Command Engine\n• 원칙: Nothing goes out without a yes`,
+        created_at: nowTimestamp()
+      };
+    }
+
+    async function sendCommandToInbox(text) {
+      const cleaned = (text || '').trim();
+      if (!cleaned) return;
+
+      if (isStatusCommand(cleaned)) {
+        const modeText = inboxHandle ? '폴더 연결 모드' : '가상 모드';
+        speakText(`현재 ${modeText}입니다. 승인 대기 중인 작업은 ${pendingCards.length}건, 아카이브 완료는 ${archiveItems.length}건입니다.`);
+        return;
+      }
+      if (pendingCards.length > 0 && isApproveAllCommand(cleaned)) {
+        const count = pendingCards.length;
+        for (const item of [...pendingCards]) {
+          await resolveAirlockItem(item.name, item.data, 'approved', item.isVirtual, true);
+        }
+        speakText(`대기 중이던 ${count}건을 모두 승인하여 아카이브로 이동했습니다.`);
+        return;
+      }
+      if (pendingCards.length > 0 && isApproveCommand(cleaned)) {
+        const latest = pendingCards[pendingCards.length - 1];
+        await resolveAirlockItem(latest.name, latest.data, 'approved', latest.isVirtual);
+        return;
+      }
+      if (pendingCards.length > 0 && isRejectCommand(cleaned)) {
+        const latest = pendingCards[pendingCards.length - 1];
+        await resolveAirlockItem(latest.name, latest.data, 'rejected', latest.isVirtual);
+        return;
+      }
+
+      if (!inboxHandle) {
+        addLog(`명령 접수(가상): ${cleaned}`);
+        setCoreState('working');
+        speakText('요청을 접수했습니다. 작업을 실행 중입니다.');
+        setTimeout(() => {
+          const fake = buildVirtualResult(cleaned);
+          renderAirlockCard(fake, `result_${fake.id}.json`, true);
+          speakText(fake.summary);
+        }, 1800);
+        return;
+      }
+
+      const id = `task_${Date.now()}`;
+      const payload = {
+        id,
+        title: cleaned.slice(0, 24),
+        command: cleaned,
+        status: 'pending',
+        constraints: {
+          read_first: 'playbooks/house_rules.md',
+          output_path: `outbox/result_${id}.json`
+        },
+        created_at: nowTimestamp()
+      };
+
+      try {
+        const fileHandle = await inboxHandle.getFileHandle(`${id}.json`, { create: true });
+        const w = await fileHandle.createWritable();
+        await w.write(JSON.stringify(payload, null, 2));
+        await w.close();
+        addLog(`inbox 저장: ${id}.json`, 'success');
+        setCoreState('working');
+        speakText('요청을 인박스에 저장했습니다. 작업을 시작합니다.');
+      } catch (err) {
+        addLog(`inbox 저장 오류: ${err.message}`, 'error');
+        setCoreState('idle');
+      }
+    }
+
+    async function connectFolder() {
+      if (!('showDirectoryPicker' in window)) {
+        addLog('현재 환경에서는 폴더 직접 연결(File System Access API)이 제한되어 가상 모드로 작동합니다.', 'error');
+        speakText('이 환경에서는 폴더 연결이 제한되어 가상 모드로 작동합니다.');
+        return;
+      }
+      try {
+        rootDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        inboxHandle = await rootDirHandle.getDirectoryHandle('inbox', { create: true });
+        outboxHandle = await rootDirHandle.getDirectoryHandle('outbox', { create: true });
+        archiveHandle = await rootDirHandle.getDirectoryHandle('archive', { create: true });
+
+        seenOutboxFiles.clear();
+        for await (const [name, handle] of outboxHandle.entries()) {
+          if (!name.endsWith('.json')) continue;
+          seenOutboxFiles.add(name);
+          try {
+            const data = JSON.parse(await (await handle.getFile()).text());
+            renderAirlockCard(data, name, false);
+          } catch {}
+        }
+
+        const badge = document.getElementById('linkStatus');
+        badge.classList.add('linked');
+        badge.innerHTML = '<span class="dot"></span> Antigravity Linked';
+        document.getElementById('modeTelemetry').textContent = `MODE: LINKED (${rootDirHandle.name})`;
+        addLog(`작업 폴더 연결 완료: ${rootDirHandle.name}`, 'success');
+        speakText('자비스 작업 폴더가 연결되었습니다. 말씀해 주세요.');
+
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(async () => {
+          try {
+            for await (const [name, handle] of outboxHandle.entries()) {
+              if (!name.endsWith('.json') || seenOutboxFiles.has(name)) continue;
+              const raw = await (await handle.getFile()).text();
+              try {
+                const data = JSON.parse(raw);
+                seenOutboxFiles.add(name);
+                renderAirlockCard(data, name, false);
+                speakText(data.summary || `${data.title || '작업'}이 완료되었습니다.`);
+              } catch {}
+            }
+          } catch (err) {
+            addLog(`outbox 폴링 오류: ${err.message}`, 'error');
+          }
+        }, 3000);
+      } catch (err) {
+        if (err.name !== 'AbortError') addLog(`폴더 연결 오류: ${err.message}`, 'error');
+      }
+    }
+
+    // 탭 전환
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel-view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    // 버튼 이벤트
+    document.getElementById('connectBtn').onclick = connectFolder;
+    document.getElementById('simBtn').onclick = () => {
+      const sample = {
+        id: `sim_${Date.now()}`,
+        category: '홍보 초안',
+        title: '2027 정기총회 홍보 초안',
+        summary: '메인 포스터와 슬라이드 5장 초안이 준비되었습니다. 시작 시간과 마감일은 미기재 상태입니다.',
+        details: '• 산출물: 포스터 1종, 발표 슬라이드 5장\n• 확인 필요: 행사 시작 시간, 사전 신청 마감일\n• 음성으로 "승인해" 또는 "반려해"를 말씀하세요.',
+        created_at: nowTimestamp()
+      };
+      renderAirlockCard(sample, `result_${sample.id}.json`, true);
+      speakText(sample.summary);
+    };
+
+    document.getElementById('sendBtn').onclick = () => {
+      const input = document.getElementById('commandInput');
+      sendCommandToInbox(input.value);
+      input.value = '';
+    };
+    document.getElementById('commandInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('sendBtn').click();
+    });
+
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => sendCommandToInbox(chip.dataset.cmd));
+    });
+
+    document.getElementById('approveAllBtn').onclick = async () => {
+      const count = pendingCards.length;
+      for (const item of [...pendingCards]) {
+        await resolveAirlockItem(item.name, item.data, 'approved', item.isVirtual, true);
+      }
+      speakText(`${count}건을 모두 승인하여 아카이브로 이동했습니다.`);
+    };
+
+    document.getElementById('clearArchiveBtn').onclick = () => {
+      archiveItems = [];
+      localStorage.removeItem('jarvis_archive_items');
+      renderArchiveList();
+      updateCounts();
+      addLog('아카이브 기록을 비웠습니다.');
+    };
+
+    document.getElementById('clearLogsBtn').onclick = () => {
+      logBox.innerHTML = '';
+      logCounter = 0;
+      document.getElementById('logCount').textContent = '0';
+    };
+
+    // 음소거
+    const muteBtn = document.getElementById('muteBtn');
+    function syncMuteBtn() {
+      muteBtn.textContent = TTS_CONFIG.muted ? '🔇' : '🔊';
+      muteBtn.title = TTS_CONFIG.muted ? '음소거됨 (클릭해 켜기)' : '음성 출력 켜짐 (클릭해 끄기)';
+    }
+    syncMuteBtn();
+    muteBtn.onclick = () => {
+      TTS_CONFIG.muted = !TTS_CONFIG.muted;
+      localStorage.setItem('jarvis_tts_config', JSON.stringify(TTS_CONFIG));
+      syncMuteBtn();
+      if (TTS_CONFIG.muted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    };
+
+    // 동기식 음성 인식
+    function startVoiceRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        addLog('이 브라우저는 SpeechRecognition을 지원하지 않습니다.', 'error');
+        subtitleEl.textContent = '이 브라우저는 음성 인식을 지원하지 않습니다. 아래 입력창을 사용해 주세요.';
+        return;
+      }
+      if (isListening && activeRecognition) {
+        activeRecognition.stop();
+        return;
+      }
+
+      const micBtn = document.getElementById('micBtn');
+      const recognition = new SR();
+      activeRecognition = recognition;
+      recognition.lang = 'ko-KR';
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      latestTranscript = '';
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add('listening');
+        micBtn.textContent = '⏹ 듣는 중...';
+        setCoreState('thinking');
+        subtitleEl.textContent = '듣고 있습니다. 말씀해 주세요...';
+        addLog('음성 인식 시작...');
+      };
+      recognition.onresult = (e) => {
+        latestTranscript = Array.from(e.results).map(r => r[0].transcript).join('');
+        document.getElementById('commandInput').value = latestTranscript;
+        subtitleEl.textContent = `인식 중: "${latestTranscript}"`;
+        engine3D.audioEnergy = 0.95;
+      };
+      recognition.onerror = (e) => {
+        isListening = false;
+        activeRecognition = null;
+        micBtn.classList.remove('listening');
+        micBtn.textContent = '🎤 말하기';
+        setCoreState('idle');
+        addLog(`음성 인식 오류: ${e.error}`, 'error');
+      };
+      recognition.onend = () => {
+        isListening = false;
+        activeRecognition = null;
+        micBtn.classList.remove('listening');
+        micBtn.textContent = '🎤 말하기';
+        const spoken = latestTranscript.trim();
+        document.getElementById('commandInput').value = '';
+        if (spoken) sendCommandToInbox(spoken);
+        else setCoreState('idle');
+      };
+
+      recognition.start();
+    }
+    document.getElementById('micBtn').addEventListener('click', startVoiceRecognition);
+
+    // 설정 모달
+    const settingsModal = document.getElementById('settingsModal');
+    const cfgProvider = document.getElementById('cfgProvider');
+    const cfgVoice = document.getElementById('cfgVoice');
+    const cfgRate = document.getElementById('cfgRate');
+    const cfgPitch = document.getElementById('cfgPitch');
+    const cfgElevenKey = document.getElementById('cfgElevenKey');
+    const cfgElevenVoice = document.getElementById('cfgElevenVoice');
+
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const koVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
+      const list = koVoices.length ? koVoices : voices;
+      cfgVoice.innerHTML = '';
+      list.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (v.name === TTS_CONFIG.browserVoiceName || v.name.includes(TTS_CONFIG.browserVoiceName)) opt.selected = true;
+        cfgVoice.appendChild(opt);
+      });
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+      populateVoices();
+    }
+
+    function syncProviderFields() {
+      const isEleven = cfgProvider.value === 'elevenlabs';
+      document.getElementById('elevenLabsGroup').style.display = isEleven ? 'block' : 'none';
+      document.getElementById('browserVoiceGroup').style.display = isEleven ? 'none' : 'block';
+    }
+    cfgProvider.onchange = syncProviderFields;
+    cfgRate.oninput = () => (document.getElementById('rateVal').textContent = Number(cfgRate.value).toFixed(2));
+    cfgPitch.oninput = () => (document.getElementById('pitchVal').textContent = Number(cfgPitch.value).toFixed(2));
+
+    document.getElementById('settingsBtn').onclick = () => {
+      populateVoices();
+      cfgProvider.value = TTS_CONFIG.provider;
+      cfgRate.value = TTS_CONFIG.rate;
+      cfgPitch.value = TTS_CONFIG.pitch;
+      document.getElementById('rateVal').textContent = Number(TTS_CONFIG.rate).toFixed(2);
+      document.getElementById('pitchVal').textContent = Number(TTS_CONFIG.pitch).toFixed(2);
+      cfgElevenKey.value = TTS_CONFIG.elevenLabsApiKey;
+      cfgElevenVoice.value = TTS_CONFIG.elevenLabsVoiceId;
+      syncProviderFields();
+      settingsModal.classList.add('open');
+    };
+    document.getElementById('closeSettingsBtn').onclick = () => settingsModal.classList.remove('open');
+    settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.remove('open'); });
+
+    document.getElementById('saveSettingsBtn').onclick = () => {
+      TTS_CONFIG.provider = cfgProvider.value;
+      if (cfgVoice.value) TTS_CONFIG.browserVoiceName = cfgVoice.value;
+      TTS_CONFIG.rate = parseFloat(cfgRate.value);
+      TTS_CONFIG.pitch = parseFloat(cfgPitch.value);
+      TTS_CONFIG.elevenLabsApiKey = cfgElevenKey.value.trim();
+      TTS_CONFIG.elevenLabsVoiceId = cfgElevenVoice.value.trim();
+      localStorage.setItem('jarvis_tts_config', JSON.stringify(TTS_CONFIG));
+      settingsModal.classList.remove('open');
+      addLog('TTS 설정을 저장했습니다.', 'success');
+    };
+
+    document.getElementById('testVoiceBtn').onclick = () => {
+      TTS_CONFIG.rate = parseFloat(cfgRate.value);
+      TTS_CONFIG.pitch = parseFloat(cfgPitch.value);
+      if (cfgVoice.value) TTS_CONFIG.browserVoiceName = cfgVoice.value;
+      speakText('안티그래비티 3D 자비스 코어가 정상 작동 중입니다.');
+    };
+
+    renderArchiveList();
+    updateCounts();
+    addLog('Antigravity JARVIS 3D 홀로그램 엔진 초기화 완료', 'success');
+  </script>
+</body>
+</html>
